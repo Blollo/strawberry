@@ -1,0 +1,16 @@
+export const routes = [
+  { path: '/', redirect: { name: 'home' } },
+  { path: '/home', name: 'home', component: () => import('../views/HomeView.vue') },
+  { path: '/books', name: 'books', component: () => import('../views/BooksView.vue') },
+  { path: '/books/:id(\\d+)', name: 'book-category', component: () => import('../views/BookCategoryView.vue') },
+  { path: '/photos', name: 'photos', component: () => import('../views/PhotosView.vue') },
+  { path: '/photos/:id(\\d+)', name: 'photo-category', component: () => import('../views/PhotoCategoryView.vue') },
+  { path: '/about', name: 'about', component: () => import('../views/AboutView.vue') },
+  { path: '/contact', name: 'contact', component: () => import('../views/ContactView.vue') },
+  { path: '/book/:id', name: 'book', component: () => import('../views/BookDetailView.vue') },
+  { path: '/read/:id/:chapter(\\d+)?', name: 'read', component: () => import('../views/ReaderView.vue') },
+  { path: '/forgot', name: 'forgot', component: () => import('../views/RecoveryView.vue') },
+  { path: '/reset/:token', name: 'reset', component: () => import('../views/RecoveryView.vue') },
+  { path: '/admin', name: 'admin', component: () => import('../views/AdminView.vue') },
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
+];

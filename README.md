@@ -1,0 +1,26 @@
+# Giusti Riccardo
+
+Author portfolio built with Vue, PHP, and MySQL.
+
+## Local setup
+
+1. Run `npm ci`.
+2. Copy `config/config.example.php` to `config/config.php` and set your database and mail settings.
+3. Import `database/schema.sql` into a new MySQL database.
+4. Run `npm run dev:api` and `npm run dev` in separate terminals.
+
+Create an admin account with `php scripts/create-user.php email@example.com`.
+
+## Build and test
+
+- `npm test` runs the JavaScript tests.
+- `npm run build` writes the production build to `dist/production/public/`.
+- `npm run build:dev` writes the development build to `dist/development/public/`.
+
+## Deployment
+
+Put FTP credentials in `.env.local` (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASS`, `DEPLOY_PATH`), then run `npm run deploy:check` to preview and `npm run deploy` to publish. The script needs `lftp`. It never uploads or deletes `uploads/` or `config/config.php`, and never deletes anything on the server.
+
+Deploy the contents of `dist/production/public/`, including hidden files. Keep `config/config.php` outside the document root and preserve it and `uploads/` across deployments.
+
+For older databases, apply any pending scripts in order: `upgrade-photos.sql`, `upgrade-book-categories.sql`, then `upgrade-book-order.sql`.

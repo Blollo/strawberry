@@ -1,0 +1,14 @@
+node_modules/
+dist/
+public/uploads/*
+!public/uploads/.htaccess
+.DS_Store
+
+# Machine-specific environment overrides and optional deployment credentials
+.env.local
+.env.development
+.env.*.local
+config/*.php
+!config/config.example.php
+public/config/*
+!public/config/.htaccess

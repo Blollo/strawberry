@@ -1,0 +1,13 @@
+CREATE TABLE users (id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(254) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL);
+CREATE TABLE books (id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NOT NULL, cover VARCHAR(255) NOT NULL DEFAULT '', cover_fit VARCHAR(12) NOT NULL DEFAULT 'contain', cover_focus VARCHAR(16) NOT NULL DEFAULT '50% 50%', visible BOOLEAN NOT NULL DEFAULT FALSE, chapters JSON NOT NULL, sort INT NOT NULL DEFAULT 0);
+CREATE TABLE settings (id INT PRIMARY KEY, data JSON NOT NULL);
+INSERT INTO settings VALUES (1, '{"intro":"Le storie prendono forma.","biography":"","email":""}');
+CREATE TABLE attempts (id BIGINT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(64) NOT NULL, kind VARCHAR(20) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX rate_lookup(ip,kind,created_at));
+
+CREATE TABLE password_resets (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, token_hash CHAR(64) UNIQUE NOT NULL, expires_at DATETIME NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE);
+
+CREATE TABLE photo_categories (id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NOT NULL, cover VARCHAR(255) NOT NULL DEFAULT '', cover_fit VARCHAR(12) NOT NULL DEFAULT 'cover', cover_focus VARCHAR(16) NOT NULL DEFAULT '50% 50%', visible BOOLEAN NOT NULL DEFAULT FALSE, sort INT NOT NULL DEFAULT 0, photos JSON NOT NULL);
+
+CREATE TABLE book_categories (id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NOT NULL, cover VARCHAR(255) NOT NULL DEFAULT '', cover_fit VARCHAR(12) NOT NULL DEFAULT 'cover', cover_focus VARCHAR(16) NOT NULL DEFAULT '50% 50%', visible BOOLEAN NOT NULL DEFAULT FALSE, sort INT NOT NULL DEFAULT 0);
+ALTER TABLE books ADD COLUMN category_id INT NULL, ADD CONSTRAINT books_category_fk FOREIGN KEY (category_id) REFERENCES book_categories(id) ON DELETE SET NULL;
+INSERT INTO book_categories (title, description, visible, sort) VALUES ('Narrativa', '', TRUE, 1), ('Horror', '', TRUE, 2), ('Romanzi', '', TRUE, 3);

@@ -1,0 +1,24 @@
+<script setup>
+import { ArrowLeft, ArrowRight } from '@lucide/vue';
+import NotFoundView from './NotFoundView.vue';
+import Editable from '../components/admin/Editable.vue';
+import { usePortfolio } from '../composables/usePortfolio.js';
+
+const { selected, chapterIndex } = usePortfolio();
+</script>
+
+<template>
+  <section v-if="selected" class="reading">
+    <RouterLink :to="{ name: 'book', params: { id: selected.id } }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> {{selected.title}}</RouterLink>
+    <template v-if="selected.chapters[chapterIndex]">
+      <Editable as="h1" :target="{ book: selected.id, chapter: chapterIndex, field: 'title' }" label="titolo del capitolo" required />
+      <Editable as="p" class="prose" kind="multiline" :rows="20" :target="{ book: selected.id, chapter: chapterIndex, field: 'text' }" label="testo del capitolo" required />
+      <nav class="reader-nav">
+        <RouterLink v-if="chapterIndex>0" :to="{ name: 'read', params: { id: selected.id, chapter: chapterIndex-1 } }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Precedente</RouterLink>
+        <RouterLink v-if="chapterIndex+1<selected.chapters.length" :to="{ name: 'read', params: { id: selected.id, chapter: (chapterIndex+1) } }">Successivo <ArrowRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /></RouterLink>
+      </nav>
+    </template>
+    <p v-else>Capitolo non trovato.</p>
+  </section>
+  <NotFoundView v-else />
+</template>

@@ -1,0 +1,29 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+const root = dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, root, '');
+
+  return {
+    plugins: [vue()],
+    build: {
+      outDir: mode === 'development' ? 'dist/development/public' : 'dist/production/public',
+      sourcemap: mode === 'development',
+    },
+    server: {
+      host: '127.0.0.1',
+      port: Number(env.DEV_PORT || 5173),
+      strictPort: true,
+      // PHP executes through the API proxy; never serve PHP source or secrets.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/config/**', '**/*.php'] },
+      proxy: {
+        '/api': env.DEV_API_TARGET || 'http://127.0.0.1:8080',
+        '/uploads': env.DEV_API_TARGET || 'http://127.0.0.1:8080',
+      },
+    },
+  };
+});
