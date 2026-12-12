@@ -12,3 +12,6 @@ config/*.php
 !config/config.example.php
 public/config/*
 !public/config/.htaccess
+/app-logs/
+public/app-logs/*
+!public/app-logs/.htaccess

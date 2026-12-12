@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Write errors to app-logs/ outside the web root, or else to the web-denied app-logs/ inside it (like config/).
+// PHP keeps its default log if neither is writable.
+foreach ([dirname(__DIR__, 2) . '/app-logs', dirname(__DIR__) . '/app-logs'] as $logDir) {
+    if (is_dir($logDir) && is_writable($logDir)) {
+        ini_set('error_log', $logDir . '/php-error.log');
+        break;
+    }
+}
+
 require __DIR__.'/lib/http.php';
 require __DIR__.'/lib/configuration.php';
 require __DIR__.'/lib/mail.php';

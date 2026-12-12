@@ -49,6 +49,7 @@ BUILD=dist/production/public
 # Never ship local uploads or a local config, even if they ended up in the build.
 find "$BUILD/uploads" -mindepth 1 ! -name .htaccess -delete 2>/dev/null || true
 rm -f "$BUILD/config/config.php"
+find "$BUILD/app-logs" -mindepth 1 ! -name .htaccess -delete 2>/dev/null || true
 
 echo "==> Uploading to $DEPLOY_HOST:$DEPLOY_PATH ${DRY_RUN:+(dry run)}"
 LFTP_PASSWORD="$DEPLOY_PASS" lftp --env-password -u "$DEPLOY_USER" "$DEPLOY_HOST" <<EOF
@@ -59,6 +60,7 @@ mirror --reverse --verbose --only-newer --no-perms $DRY_RUN \
   --exclude-glob index.html \
   --exclude ^uploads/ \
   --exclude ^config/config\.php$ \
+  --exclude ^app-logs/php-error\.log$ \
   "$BUILD" "$DEPLOY_PATH"
 $( [[ -z "$DRY_RUN" ]] && echo "put -O \"$DEPLOY_PATH\" \"$BUILD/index.html\"" || echo "echo 'Would upload index.html'" )
 bye
