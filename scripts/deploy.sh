@@ -56,7 +56,7 @@ LFTP_PASSWORD="$DEPLOY_PASS" lftp --env-password -u "$DEPLOY_USER" "$DEPLOY_HOST
 set ftp:ssl-force true
 set ssl:verify-certificate true
 set net:max-retries 2
-mirror --reverse --verbose --only-newer --no-perms $DRY_RUN \
+mirror --reverse --verbose --no-perms $DRY_RUN \
   --exclude-glob index.html \
   --exclude ^uploads/ \
   --exclude ^config/config\.php$ \
