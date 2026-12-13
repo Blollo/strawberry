@@ -24,12 +24,15 @@ const props = defineProps({
   rows: { type: Number, default: 6 },
   /** Frame ratio of an image, so the editor previews it as it appears here. */
   ratio: { type: String, default: '4 / 5' },
+  /** Lines of the loading skeleton, when the text usually takes a known number of them. */
+  skeletonLines: { type: Number, default: 0 },
 });
 
 const { auth, loaded, readField, openField } = usePortfolio();
 const value = computed(() => readField(props.target));
 /** Skeleton lines for a multiline text: roughly half its editor rows, 2 to 6. */
-const skeletonLines = computed(() => props.kind === 'multiline' ? Math.max(2, Math.min(6, Math.ceil(props.rows / 2))) : 1);
+const skeletonLines = computed(() => props.skeletonLines
+  || (props.kind === 'multiline' ? Math.max(2, Math.min(6, Math.ceil(props.rows / 2))) : 1));
 
 function open(event) {
   const { label, kind, required, rows, ratio } = props;

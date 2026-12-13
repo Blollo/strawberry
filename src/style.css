@@ -126,7 +126,8 @@ p { margin: 0 0 24px; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .skeleton { display: block; border-radius: 4px; }
 .skeleton-image { width: 100%; aspect-ratio: var(--ratio, 4 / 5); border-radius: 0; }
-.skeleton-text { display: block; }
+/* A flex column, so the margins between lines add up instead of collapsing. */
+.skeleton-text { display: flex; flex-direction: column; }
 /* One bar per line of text, as tall as the font and centred in the line height. */
 .skeleton-line { height: .7em; margin-block: calc((1lh - .7em) / 2); }
 /* A single line has its own width, so it shows even where the text would size its box. */

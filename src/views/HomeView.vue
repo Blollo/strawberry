@@ -18,7 +18,7 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
       <FramedImage v-if="value" :src="value" :fit="readField({ setting: 'heroImage_fit' }) || 'cover'" :focus="readField({ setting: 'heroImage_focus' }) || CENTER" ratio="3 / 1" eager />
     </Editable>
     <div class="page-container hero-content">
-      <Editable as="h1" :target="{ setting: 'intro' }" label="titolo in homepage" required />
+      <Editable as="h1" :target="{ setting: 'intro' }" label="titolo in homepage" required :skeleton-lines="2" />
       <div class="hero-note">
         <span class="rule"></span>
         <Editable as="p" class="pre-line" kind="multiline" :rows="3" :target="{ setting: 'heroNote' }" label="sottotitolo in homepage" />
