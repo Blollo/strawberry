@@ -1,0 +1,5 @@
+if ! command -v mago >/dev/null 2>&1; then
+  echo "pre-commit: mago not found. Run 'mise install' (and make sure mise is active in your shell)." >&2
+  exit 1
+fi
+vp staged

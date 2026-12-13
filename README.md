@@ -4,7 +4,7 @@ Author portfolio built with Vue, PHP, and MySQL.
 
 ## Local setup
 
-1. Run `npm ci`.
+1. Run `mise install` (installs Mago, the PHP formatter and linter), then `npm ci`.
 2. Copy `config/config.example.php` to `config/config.php` and set your database and mail settings.
 3. Import `database/schema.sql` into a new MySQL database.
 4. Run `npm run dev:api` and `npm run dev` in separate terminals.
@@ -14,6 +14,7 @@ Create an admin account with `php scripts/create-user.php email@example.com`.
 ## Build and test
 
 - `npm test` runs the JavaScript tests.
+- `npm run check` checks formatting and lint: Vite+ for JS, Vue and CSS, Mago for PHP. `npm run fix` fixes what it can. A pre-commit hook runs the same fixes on staged files.
 - `npm run build` writes the production build to `dist/production/public/`.
 - `npm run build:dev` writes the development build to `dist/development/public/`.
 

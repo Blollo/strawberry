@@ -1,0 +1,29 @@
+php-version = "8.5"
+
+[source]
+paths = ["public", "scripts", "tests", "config/config.example.php"]
+excludes = ["public/uploads", "public/app-logs", "public/config"]
+
+[formatter]
+preset = "psr-12"
+print-width = 120
+space-within-grouping-parenthesis = false
+
+# Rules that fight this codebase's plain-PHP style rather than help readability.
+[linter.rules]
+literal-named-argument = { enabled = false }
+no-isset = { enabled = false }
+no-empty = { enabled = false }
+no-global = { enabled = false }
+no-error-control-operator = { enabled = false }
+no-literal-password = { enabled = false }
+no-else-clause = { enabled = false }
+no-boolean-flag-parameter = { enabled = false }
+no-shorthand-ternary = { enabled = false }
+no-ini-set = { enabled = false }
+strict-types = { enabled = false }
+single-class-per-file = { enabled = false }
+readable-literal = { enabled = false }
+cyclomatic-complexity = { enabled = false }
+halstead = { enabled = false }
+prefer-early-continue = { enabled = false }
