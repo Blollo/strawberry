@@ -13,7 +13,9 @@ const props = defineProps({
 
 // Same card as BookCard: visitors click anywhere, admins get separate edit targets.
 const { auth, booksInCategory } = usePortfolio();
-const target = computed(() => props.kind === 'books' ? { bookCategory: props.category.id } : { category: props.category.id });
+const target = computed(() =>
+  props.kind === 'books' ? { bookCategory: props.category.id } : { category: props.category.id },
+);
 const categoryBooks = computed(() => booksInCategory(props.category.id));
 
 /** The category's own cover, or else its first photo. */
@@ -21,7 +23,7 @@ const cover = computed(() => {
   const { cover: src, cover_fit: fit, cover_focus: focus, photos } = props.category;
   if (src) return { src, fit, focus };
   if (props.kind === 'books') {
-    const book = categoryBooks.value.find(book => book.cover);
+    const book = categoryBooks.value.find((book) => book.cover);
     return book ? { src: book.cover, fit: book.cover_fit || 'contain', focus: book.cover_focus } : null;
   }
   const first = photos?.[0];
@@ -43,11 +45,30 @@ const count = computed(() => {
       <FramedImage v-if="cover" v-bind="cover" :alt="'Copertina di ' + category.title" />
       <div v-else class="blank-cover">{{ category.title }}</div>
     </Editable>
-    <Editable :as="featured ? 'h3' : 'h2'" :target="{ ...target, field: 'title' }" label="titolo della categoria" required v-slot="{ value }">
-      <RouterLink :to="{ name: kind === 'books' ? 'book-category' : 'photo-category', params: { id: category.id } }" class="book-link">{{ value }}</RouterLink>
+    <Editable
+      :as="featured ? 'h3' : 'h2'"
+      :target="{ ...target, field: 'title' }"
+      label="titolo della categoria"
+      required
+      v-slot="{ value }"
+    >
+      <RouterLink
+        :to="{ name: kind === 'books' ? 'book-category' : 'photo-category', params: { id: category.id } }"
+        class="book-link"
+        >{{ value }}</RouterLink
+      >
     </Editable>
     <p class="card-meta">{{ count }}</p>
-    <Editable v-if="!featured" as="p" kind="multiline" :rows="6" :target="{ ...target, field: 'description' }" label="descrizione della categoria" v-slot="{ value }">{{ plainText(value).slice(0, 160) }}</Editable>
+    <Editable
+      v-if="!featured"
+      as="p"
+      kind="multiline"
+      :rows="6"
+      :target="{ ...target, field: 'description' }"
+      label="descrizione della categoria"
+      v-slot="{ value }"
+      >{{ plainText(value).slice(0, 160) }}</Editable
+    >
   </article>
 </template>
 

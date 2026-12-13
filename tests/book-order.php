@@ -1,38 +1,76 @@
 <?php
+
 // Exercise the real handlers against SQLite, adapting only MySQL syntax.
 // This does not verify MySQL locking or concurrent requests.
 declare(strict_types=1);
-require __DIR__.'/../public/api/lib/images.php';
-require __DIR__.'/../public/api/handlers/content.php';
-class Response extends RuntimeException {}
-function respond(array $data): never { throw new Response('ok'); }
-function fail(string $message, int $status = 400): never { throw new Response($message, $status); }
-class TestDatabase extends PDO {
-    public function prepare(string $query, array $options = []): PDOStatement|false {
+
+require __DIR__ . '/../public/api/lib/images.php';
+require __DIR__ . '/../public/api/handlers/content.php';
+class Response extends RuntimeException
+{
+}
+
+function respond(array $data): never
+{
+    throw new Response('ok');
+}
+
+function fail(string $message, int $status = 400): never
+{
+    throw new Response($message, $status);
+}
+
+class TestDatabase extends PDO
+{
+    public function prepare(string $query, array $options = []): PDOStatement|false
+    {
         return parent::prepare(str_replace(['<=>', ' FOR UPDATE'], ['IS', ''], $query), $options);
     }
 }
-$db = new TestDatabase('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
-$db->exec('CREATE TABLE book_categories (id INTEGER PRIMARY KEY); INSERT INTO book_categories VALUES (1), (2);
-CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER, title TEXT, description TEXT, cover TEXT, cover_fit TEXT, cover_focus TEXT, visible INTEGER, chapters TEXT, sort INTEGER NOT NULL DEFAULT 0);');
-function callHandler(string $handler, array $input, int $expected = 0): void {
+
+$db = new TestDatabase('sqlite::memory:', null, null, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+]);
+$db->exec(
+    'CREATE TABLE book_categories (id INTEGER PRIMARY KEY); INSERT INTO book_categories VALUES (1), (2);
+CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER, title TEXT, description TEXT, cover TEXT, cover_fit TEXT, cover_focus TEXT, visible INTEGER, chapters TEXT, sort INTEGER NOT NULL DEFAULT 0);'
+);
+function callHandler(string $handler, array $input, int $expected = 0): void
+{
     global $db;
-    try { $handler($db, [], $input); } catch (Response $r) {
-        if ($r->getCode() !== $expected) throw new RuntimeException($r->getMessage());
+    try {
+        $handler($db, [], $input);
+    } catch (Response $r) {
+        if ($r->getCode() !== $expected)
+            throw new RuntimeException($r->getMessage());
         return;
     }
 }
-function check(bool $value, string $message): void { if (!$value) throw new RuntimeException($message); }
-function ids(?int $category): array {
+
+function check(bool $value, string $message): void
+{
+    if (!$value)
+        throw new RuntimeException($message);
+}
+
+function ids(?int $category): array
+{
     global $db;
     $q = $db->prepare('SELECT id FROM books WHERE category_id <=> ? ORDER BY sort, id');
     $q->execute([$category]);
     return array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
 }
-function save(string $title, ?int $category, ?int $id = null): void {
+
+function save(string $title, ?int $category, ?int $id = null): void
+{
     callHandler('handle_save', ['title' => $title, 'category_id' => $category, 'id' => $id, 'chapters' => []]);
 }
-save('First', 1); save('Second', 1); save('Other category', 2); save('Unassigned', null);
+
+save('First', 1);
+save('Second', 1);
+save('Other category', 2);
+save('Unassigned', null);
 check(ids(1) === [1, 2], 'New books must append');
 callHandler('handle_book_order', ['category_id' => 1, 'ids' => [2, 1]]);
 check(ids(1) === [2, 1] && ids(2) === [3], 'Category order must stay isolated');

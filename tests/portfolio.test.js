@@ -15,42 +15,72 @@ afterEach(() => {
 async function mount() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: routes.map(route => route.component ? { ...route, component: { render: () => null } } : route),
+    routes: routes.map((route) => (route.component ? { ...route, component: { render: () => null } } : route)),
   });
   await router.push('/home');
   await router.isReady();
   const requests = [];
   globalThis.fetch = async (url, options = {}) => {
     requests.push({ action: url.split('=')[1], options });
-    return { ok: true, json: async () => url.endsWith('session')
-      ? { csrf: 'session-token', authenticated: true, uploadLimit: 2 * 1024 * 1024 }
-      : { books: [
-        { id: 1, title: 'Public', visible: true, chapters: [{ title: 'One', text: 'Text' }] },
-        { id: 2, title: 'Private', visible: false, chapters: [] },
-      ], categories: [
-        { id: 7, title: 'Natura', description: '', cover: '', cover_fit: 'cover', cover_focus: '50% 50%', visible: true, photos: [
-          { image: '/uploads/a.jpg', image_fit: 'cover', image_focus: '20% 30%', caption: 'Bosco' },
-          { image: '/uploads/b.jpg', image_fit: 'contain', image_focus: '50% 50%', caption: '' },
-        ] },
-        { id: 8, title: 'Bozze', description: '', cover: '', visible: false, photos: [] },
-      ], settings: { intro: 'Hello', biography: '', email: '' } },
+    return {
+      ok: true,
+      json: async () =>
+        url.endsWith('session')
+          ? { csrf: 'session-token', authenticated: true, uploadLimit: 2 * 1024 * 1024 }
+          : {
+              books: [
+                { id: 1, title: 'Public', visible: true, chapters: [{ title: 'One', text: 'Text' }] },
+                { id: 2, title: 'Private', visible: false, chapters: [] },
+              ],
+              categories: [
+                {
+                  id: 7,
+                  title: 'Natura',
+                  description: '',
+                  cover: '',
+                  cover_fit: 'cover',
+                  cover_focus: '50% 50%',
+                  visible: true,
+                  photos: [
+                    { image: '/uploads/a.jpg', image_fit: 'cover', image_focus: '20% 30%', caption: 'Bosco' },
+                    { image: '/uploads/b.jpg', image_fit: 'contain', image_focus: '50% 50%', caption: '' },
+                  ],
+                },
+                { id: 8, title: 'Bozze', description: '', cover: '', visible: false, photos: [] },
+              ],
+              settings: { intro: 'Hello', biography: '', email: '' },
+            },
     };
   };
   // Mount the state provider without a browser or DOM; these tests exercise state/actions.
   const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {} });
   let state;
-  app = renderer.createApp({ setup() { state = providePortfolio(); return () => null; } });
+  app = renderer.createApp({
+    setup() {
+      state = providePortfolio();
+      return () => null;
+    },
+  });
   app.use(router);
   app.mount({});
-  for (let i = 0; i < 12; i++) { await Promise.resolve(); await nextTick(); }
+  for (let i = 0; i < 12; i++) {
+    await Promise.resolve();
+    await nextTick();
+  }
   return { state, router, requests };
 }
 
 test('session initializes before content and hidden books cannot be selected publicly', async () => {
   const { state, requests, router } = await mount();
-  assert.deepEqual(requests.map(request => request.action), ['session', 'content']);
+  assert.deepEqual(
+    requests.map((request) => request.action),
+    ['session', 'content'],
+  );
   assert.equal(state.auth.value, true);
-  assert.deepEqual(state.publicBooks.value.map(book => book.id), [1]);
+  assert.deepEqual(
+    state.publicBooks.value.map((book) => book.id),
+    [1],
+  );
   await router.push('/book/2');
   assert.equal(state.selected.value, undefined);
 });
@@ -69,7 +99,6 @@ test('navigation preserves drafts and notices and clears errors across router ch
   assert.equal(state.error.value, '');
   app.unmount();
   app = null;
-
 });
 
 test('editor drafts are isolated, chapter moves respect bounds, and closing discards edits', async () => {
@@ -82,7 +111,10 @@ test('editor drafts are isolated, chapter moves respect bounds, and closing disc
   assert.equal(state.edit.value.chapters[0].title, 'One');
   state.move(0, 1);
   state.move(1, 1);
-  assert.deepEqual(state.edit.value.chapters.map(chapter => chapter.title), ['Two', 'One']);
+  assert.deepEqual(
+    state.edit.value.chapters.map((chapter) => chapter.title),
+    ['Two', 'One'],
+  );
   assert.equal(book.title, 'Public');
   assert.equal(book.chapters.length, 1);
   state.closeEditor();
@@ -105,7 +137,6 @@ test('failed submissions retain drafts and clear busy state; success clears only
   assert.equal(state.email.value, 'person@example.com');
   assert.equal(state.notice.value, 'Messaggio inviato. Grazie per aver scritto!');
 });
-
 
 test('route parameters update selected books and chapters without losing app state', async () => {
   const { state, router } = await mount();
@@ -187,7 +218,7 @@ test('saving a book field posts the whole book and leaves state untouched until 
   const saved = [];
   globalThis.fetch = async (url, options = {}) => {
     if (url.endsWith('save')) saved.push(JSON.parse(options.body));
-    return { ok: true, json: async () => url.endsWith('save') ? { ok: true } : { books: [], settings: {} } };
+    return { ok: true, json: async () => (url.endsWith('save') ? { ok: true } : { books: [], settings: {} }) };
   };
   await state.saveField();
   assert.equal(saved.length, 1);
@@ -226,7 +257,10 @@ test('image uploads only update the draft and logout closes the editor and retur
 
 test('hidden photo categories are not public and category routes select by id', async () => {
   const { state, router } = await mount();
-  assert.deepEqual(state.publicCategories.value.map(category => category.id), [7]);
+  assert.deepEqual(
+    state.publicCategories.value.map((category) => category.id),
+    [7],
+  );
   await router.push({ name: 'photo-category', params: { id: 7 } });
   assert.equal(state.selectedCategory.value.title, 'Natura');
   await router.push('/photos/8');
@@ -258,13 +292,21 @@ test('saving a photo image posts the whole category with the new placement', asy
   const saved = [];
   globalThis.fetch = async (url, options = {}) => {
     if (url.endsWith('category-save')) saved.push(JSON.parse(options.body));
-    return { ok: true, json: async () => url.endsWith('category-save') ? { ok: true } : { books: [], categories: [], settings: {} } };
+    return {
+      ok: true,
+      json: async () => (url.endsWith('category-save') ? { ok: true } : { books: [], categories: [], settings: {} }),
+    };
   };
   await state.saveField();
   assert.equal(saved.length, 1);
   assert.equal(saved[0].id, 7);
   assert.equal(saved[0].photos.length, 2);
-  assert.deepEqual(saved[0].photos[1], { image: '/uploads/b.jpg', image_fit: 'cover', image_focus: '10% 90%', caption: '' });
+  assert.deepEqual(saved[0].photos[1], {
+    image: '/uploads/b.jpg',
+    image_fit: 'cover',
+    image_focus: '10% 90%',
+    caption: '',
+  });
   assert.deepEqual(saved[0].photos[0].image_focus, '20% 30%');
   assert.equal(state.field.value, null);
 });
@@ -287,15 +329,24 @@ test('category drafts are isolated, uploads append in order and photos reorder w
   let next = 0;
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ url: `/uploads/new${++next}.jpg` }) });
   await state.uploadPhotos([new Blob(['1']), new Blob(['2'])]);
-  assert.deepEqual(state.categoryEdit.value.photos.map(photo => photo.image),
-    ['/uploads/a.jpg', '/uploads/b.jpg', '/uploads/new1.jpg', '/uploads/new2.jpg']);
-  assert.deepEqual(state.categoryEdit.value.photos[2], { image: '/uploads/new1.jpg', image_fit: 'cover', image_focus: '50% 50%', caption: '' });
+  assert.deepEqual(
+    state.categoryEdit.value.photos.map((photo) => photo.image),
+    ['/uploads/a.jpg', '/uploads/b.jpg', '/uploads/new1.jpg', '/uploads/new2.jpg'],
+  );
+  assert.deepEqual(state.categoryEdit.value.photos[2], {
+    image: '/uploads/new1.jpg',
+    image_fit: 'cover',
+    image_focus: '50% 50%',
+    caption: '',
+  });
   state.movePhoto(0, -1);
   state.movePhoto(3, 1);
   state.movePhoto(3, -1);
   state.removePhoto(0);
-  assert.deepEqual(state.categoryEdit.value.photos.map(photo => photo.image),
-    ['/uploads/b.jpg', '/uploads/new2.jpg', '/uploads/new1.jpg']);
+  assert.deepEqual(
+    state.categoryEdit.value.photos.map((photo) => photo.image),
+    ['/uploads/b.jpg', '/uploads/new2.jpg', '/uploads/new1.jpg'],
+  );
   assert.equal(state.categories.value[0].photos.length, 2);
   state.closeCategoryEditor();
   assert.equal(state.categoryEdit.value, null);
@@ -307,7 +358,11 @@ test('saving, deleting and reordering categories call their actions', async () =
   globalThis.fetch = async (url, options = {}) => {
     const action = url.split('=')[1];
     calls.push([action, options.body ? JSON.parse(options.body) : undefined]);
-    return { ok: true, json: async () => action === 'content' ? { books: [], categories: state.categories.value, settings: {} } : { ok: true } };
+    return {
+      ok: true,
+      json: async () =>
+        action === 'content' ? { books: [], categories: state.categories.value, settings: {} } : { ok: true },
+    };
   };
   state.newCategory();
   state.categoryEdit.value.title = 'Persone';
@@ -333,7 +388,10 @@ test('deleting the book on screen closes its editor and returns to the book list
   globalThis.fetch = async (url, options = {}) => {
     const action = url.split('=')[1];
     calls.push([action, options.body ? JSON.parse(options.body) : undefined]);
-    return { ok: true, json: async () => action === 'content' ? { books: [], categories: [], settings: {} } : { ok: true } };
+    return {
+      ok: true,
+      json: async () => (action === 'content' ? { books: [], categories: [], settings: {} } : { ok: true }),
+    };
   };
   await state.deleteBook(1);
   assert.deepEqual(calls[0], ['delete', { id: 1 }]);
@@ -347,7 +405,10 @@ test('uploads are compressed to the limit the server reports, before anything is
   assert.equal(state.uploadLimit.value, 2 * 1024 * 1024);
   state.editCategory(state.categories.value[0]);
   const sent = [];
-  globalThis.fetch = async url => { sent.push(url); return { ok: true, json: async () => ({ url: '/uploads/x.jpg' }) }; };
+  globalThis.fetch = async (url) => {
+    sent.push(url);
+    return { ok: true, json: async () => ({ url: '/uploads/x.jpg' }) };
+  };
   // A 3 MB iPhone-sized JPEG exceeds a 2 MB server limit, so the browser must re-encode it
   // (Node has no image decoder, so the attempt surfaces as the decode error).
   await state.uploadPhotos([new File([new Uint8Array(3 * 1024 * 1024)], 'IMG_0001.jpg', { type: 'image/jpeg' })]);
@@ -369,10 +430,22 @@ test('book categories filter public books, preserve unassigned books, and resolv
     { id: 3, title: 'Hidden category', visible: true, category_id: 11 },
     { id: 4, title: 'Existing book', visible: true, category_id: null },
   ];
-  assert.deepEqual(state.publicBookCategories.value.map(category => category.id), [10]);
-  assert.deepEqual(state.publicBooks.value.map(book => book.id), [1, 4]);
-  assert.deepEqual(state.uncategorizedBooks.value.map(book => book.id), [4]);
-  assert.deepEqual(state.booksInCategory(10).map(book => book.id), [1]);
+  assert.deepEqual(
+    state.publicBookCategories.value.map((category) => category.id),
+    [10],
+  );
+  assert.deepEqual(
+    state.publicBooks.value.map((book) => book.id),
+    [1, 4],
+  );
+  assert.deepEqual(
+    state.uncategorizedBooks.value.map((book) => book.id),
+    [4],
+  );
+  assert.deepEqual(
+    state.booksInCategory(10).map((book) => book.id),
+    [1],
+  );
   await router.push('/books/10');
   assert.equal(router.currentRoute.value.name, 'book-category');
   assert.equal(state.selectedBookCategory.value.title, 'Narrativa');
@@ -395,7 +468,7 @@ test('book category drafts and inline edits save separately from photo categorie
   assert.equal(state.field.value.value, 'Horror');
   state.field.value.value = 'Narrativa';
   await state.saveField();
-  const request = requests.find(request => request.action === 'book-category-save');
+  const request = requests.find((request) => request.action === 'book-category-save');
   assert.equal(JSON.parse(request.options.body).title, 'Narrativa');
   assert.equal(state.field.value, null);
   state.newBookCategory();
@@ -413,18 +486,26 @@ test('book assignment survives saving and category deletion returns to the book 
   state.editBook(state.books.value[0]);
   state.edit.value.category_id = 10;
   await state.saveBook();
-  assert.equal(JSON.parse(requests.find(request => request.action === 'save').options.body).category_id, 10);
+  assert.equal(JSON.parse(requests.find((request) => request.action === 'save').options.body).category_id, 10);
   state.bookCategories.value = [{ id: 10 }, { id: 11 }];
   await state.moveBookCategory(0, -1);
-  assert.equal(requests.some(request => request.action === 'book-category-order'), false);
+  assert.equal(
+    requests.some((request) => request.action === 'book-category-order'),
+    false,
+  );
   await state.moveBookCategory(0, 1);
-  assert.deepEqual(JSON.parse(requests.find(request => request.action === 'book-category-order').options.body).ids, [11, 10]);
+  assert.deepEqual(
+    JSON.parse(requests.find((request) => request.action === 'book-category-order').options.body).ids,
+    [11, 10],
+  );
   await router.push('/books/10');
   state.editBookCategory({ id: 10 });
   await state.deleteBookCategory(10);
   assert.equal(router.currentRoute.value.name, 'books');
   assert.equal(state.bookCategoryEdit.value, null);
-  assert.deepEqual(JSON.parse(requests.find(request => request.action === 'book-category-delete').options.body), { id: 10 });
+  assert.deepEqual(JSON.parse(requests.find((request) => request.action === 'book-category-delete').options.body), {
+    id: 10,
+  });
 });
 
 test('book ordering includes hidden books and sends only the selected category', async () => {
@@ -435,21 +516,39 @@ test('book ordering includes hidden books and sends only the selected category',
     { id: 3, category_id: '10', visible: false },
     { id: 4, category_id: null, visible: true },
   ];
-  assert.deepEqual(state.adminBooksInCategory(10).map(book => book.id), [1, 3]);
-  assert.deepEqual(state.adminBooksInCategory(null).map(book => book.id), [4]);
+  assert.deepEqual(
+    state.adminBooksInCategory(10).map((book) => book.id),
+    [1, 3],
+  );
+  assert.deepEqual(
+    state.adminBooksInCategory(null).map((book) => book.id),
+    [4],
+  );
   await state.moveBook(10, 0, -1);
   await state.moveBook(10, 1, 1);
-  assert.equal(requests.some(request => request.action === 'book-order'), false);
+  assert.equal(
+    requests.some((request) => request.action === 'book-order'),
+    false,
+  );
   await state.moveBook(10, 0, 1);
-  assert.deepEqual(JSON.parse(requests.find(request => request.action === 'book-order').options.body), { category_id: 10, ids: [3, 1] });
+  assert.deepEqual(JSON.parse(requests.find((request) => request.action === 'book-order').options.body), {
+    category_id: 10,
+    ids: [3, 1],
+  });
 });
 
 test('failed book ordering preserves the current list and reports the error', async () => {
   const { state } = await mount();
-  state.books.value = [{ id: 1, category_id: null }, { id: 2, category_id: null }];
+  state.books.value = [
+    { id: 1, category_id: null },
+    { id: 2, category_id: null },
+  ];
   globalThis.fetch = async () => ({ ok: false, json: async () => ({ error: 'Order changed. Reload.' }) });
   await state.moveBook(null, 0, 1);
-  assert.deepEqual(state.books.value.map(book => book.id), [1, 2]);
+  assert.deepEqual(
+    state.books.value.map((book) => book.id),
+    [1, 2],
+  );
   assert.equal(state.error.value, 'Order changed. Reload.');
   assert.equal(state.busy.value, false);
 });

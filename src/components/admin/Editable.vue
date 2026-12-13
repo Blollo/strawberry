@@ -18,7 +18,7 @@ const props = defineProps({
   target: { type: Object, required: true },
   label: { type: String, required: true },
   as: { type: String, default: 'div' },
-  kind: { type: String, default: 'text', validator: kind => ['text', 'multiline', 'image'].includes(kind) },
+  kind: { type: String, default: 'text', validator: (kind) => ['text', 'multiline', 'image'].includes(kind) },
   fallback: { type: String, default: '' },
   required: { type: Boolean, default: false },
   rows: { type: Number, default: 6 },
@@ -31,8 +31,9 @@ const props = defineProps({
 const { auth, loaded, readField, openField } = usePortfolio();
 const value = computed(() => readField(props.target));
 /** Skeleton lines for a multiline text: roughly half its editor rows, 2 to 6. */
-const skeletonLines = computed(() => props.skeletonLines
-  || (props.kind === 'multiline' ? Math.max(2, Math.min(6, Math.ceil(props.rows / 2))) : 1));
+const skeletonLines = computed(
+  () => props.skeletonLines || (props.kind === 'multiline' ? Math.max(2, Math.min(6, Math.ceil(props.rows / 2))) : 1),
+);
 
 function open(event) {
   const { label, kind, required, rows, ratio } = props;
@@ -55,21 +56,73 @@ function open(event) {
       <template v-else-if="fallback">{{ fallback }}</template>
       <span v-else-if="auth" class="editable-placeholder">Aggiungi {{ label }}…</span>
     </slot>
-    <button v-if="auth" type="button" class="edit-button" :class="{ 'edit-button--image': kind === 'image' }" :aria-label="'Modifica ' + label" :title="'Modifica ' + label" @click.prevent.stop="open">
+    <button
+      v-if="auth"
+      type="button"
+      class="edit-button"
+      :class="{ 'edit-button--image': kind === 'image' }"
+      :aria-label="'Modifica ' + label"
+      :title="'Modifica ' + label"
+      @click.prevent.stop="open"
+    >
       <Pencil :size="18" :stroke-width="1.8" aria-hidden="true" />
     </button>
   </component>
 </template>
 
 <style scoped>
-.can-edit { position: relative; }
-.can-edit:hover, .can-edit:has(> .edit-button:focus-visible) { outline: 1px dashed var(--accent); outline-offset: 6px; }
-.editable-placeholder { color: var(--muted); font-style: italic; }
-.edit-button { position: absolute; top: -14px; right: -14px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 36px; min-height: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--paper); color: var(--accent); border: 1px solid var(--accent); box-shadow: 0 2px 10px #302e2826; opacity: 0; transition: opacity .18s ease, background .18s ease, color .18s ease; }
-.edit-button--image { top: 12px; right: 12px; }
-.can-edit:hover > .edit-button, .edit-button:focus-visible { opacity: 1; }
-.edit-button:focus-visible { outline-offset: 2px; }
+.can-edit {
+  position: relative;
+}
+.can-edit:hover,
+.can-edit:has(> .edit-button:focus-visible) {
+  outline: 1px dashed var(--accent);
+  outline-offset: 6px;
+}
+.editable-placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+.edit-button {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 2px 10px #302e2826;
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.edit-button--image {
+  top: 12px;
+  right: 12px;
+}
+.can-edit:hover > .edit-button,
+.edit-button:focus-visible {
+  opacity: 1;
+}
+.edit-button:focus-visible {
+  outline-offset: 2px;
+}
 @media (hover: none) {
-  .edit-button { opacity: 1; width: 44px; height: 44px; min-height: 44px; }
+  .edit-button {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }
 </style>

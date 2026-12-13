@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /** Prefer private storage; support a web-denied config directory on shared hosting. */
@@ -8,9 +9,7 @@ function load_private_config(): array
     $privatePath = dirname(__DIR__, 3) . '/config/config.php';
     $sharedPath = $webRoot . '/config/config.php';
     $override = getenv('APP_CONFIG_FILE');
-    $path = $override !== false && $override !== ''
-        ? $override
-        : (is_file($privatePath) ? $privatePath : $sharedPath);
+    $path = $override !== false && $override !== '' ? $override : (is_file($privatePath) ? $privatePath : $sharedPath);
     if (!str_starts_with($path, '/')) {
         throw new RuntimeException('APP_CONFIG_FILE must be an absolute path.');
     }
@@ -20,7 +19,8 @@ function load_private_config(): array
     }
     // This verifies the deployed rule, not Apache's AllowOverride setting.
     // The operator must verify HTTP 403 for a harmless probe before adding secrets.
-    $sharedAllowed = $file === $sharedPath
+    $sharedAllowed =
+        $file === $sharedPath
         && is_file($webRoot . '/config/.htaccess')
         && trim((string) file_get_contents($webRoot . '/config/.htaccess')) === 'Require all denied';
     $webRoots = [$webRoot, $_SERVER['DOCUMENT_ROOT'] ?? ''];

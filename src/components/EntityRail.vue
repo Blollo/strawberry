@@ -42,10 +42,22 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
       <slot />
     </div>
     <div v-if="canGoBack || canGoForward" class="rail-navigation" role="group" :aria-label="label">
-      <button class="rail-arrow rail-arrow--previous" type="button" :aria-label="`${label}: precedenti`" :disabled="!canGoBack" @click="scroll(-1)">
+      <button
+        class="rail-arrow rail-arrow--previous"
+        type="button"
+        :aria-label="`${label}: precedenti`"
+        :disabled="!canGoBack"
+        @click="scroll(-1)"
+      >
         <ArrowLeft :size="20" :stroke-width="1.8" aria-hidden="true" />
       </button>
-      <button class="rail-arrow rail-arrow--next" type="button" :aria-label="`${label}: successive`" :disabled="!canGoForward" @click="scroll(1)">
+      <button
+        class="rail-arrow rail-arrow--next"
+        type="button"
+        :aria-label="`${label}: successive`"
+        :disabled="!canGoForward"
+        @click="scroll(1)"
+      >
         <ArrowRight :size="20" :stroke-width="1.8" aria-hidden="true" />
       </button>
     </div>
@@ -53,10 +65,18 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
 </template>
 
 <style scoped>
-.entity-rail { position: relative; }
+.entity-rail {
+  position: relative;
+}
 /* Only the horizontal axis scrolls here; vertical gestures continue on the page. */
-.books--rail { overflow-y: hidden; overscroll-behavior-y: auto; scrollbar-width: none; }
-.books--rail::-webkit-scrollbar { display: none; }
+.books--rail {
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
+  scrollbar-width: none;
+}
+.books--rail::-webkit-scrollbar {
+  display: none;
+}
 /* Keep the initial content alignment, but let scrolled covers reach either viewport edge.
    The cards are the parent's slot content, hence :deep(). */
 @media (min-width: 601px) {
@@ -72,26 +92,43 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
     scroll-padding-inline: var(--rail-bleed);
     margin-block: -16px;
   }
-  .books--rail :deep(.book) { flex: 0 0 calc((100% - 80px) / 3); scroll-snap-align: start; }
+  .books--rail :deep(.book) {
+    flex: 0 0 calc((100% - 80px) / 3);
+    scroll-snap-align: start;
+  }
 }
 @media (max-width: 900px) {
-  .books--rail :deep(.book) { flex-basis: calc((100% - 32px) / 2); }
+  .books--rail :deep(.book) {
+    flex-basis: calc((100% - 32px) / 2);
+  }
 }
 @media (max-width: 600px) {
   /* Books scroll sideways instead of stacking. The rail bleeds to the screen
      edges (cancelling main's padding) and the next cover peeks in to hint at scrolling. */
   .books--rail {
-    display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     --bleed: var(--page-gutter);
-    margin-inline: calc(-1 * var(--bleed)); padding: 16px var(--bleed); margin-block: -16px;
+    margin-inline: calc(-1 * var(--bleed));
+    padding: 16px var(--bleed);
+    margin-block: -16px;
     scroll-padding-inline: var(--bleed);
   }
-  .books--rail :deep(.book) { flex: 0 0 min(78%, 320px); scroll-snap-align: start; }
-  .books--rail :deep(.book :is(.framed--contain, .framed--scale-down, .blank-cover)) { padding: 24px; }
+  .books--rail :deep(.book) {
+    flex: 0 0 min(78%, 320px);
+    scroll-snap-align: start;
+  }
+  .books--rail :deep(.book :is(.framed--contain, .framed--scale-down, .blank-cover)) {
+    padding: 24px;
+  }
 }
 
-.rail-navigation { display: none; }
+.rail-navigation {
+  display: none;
+}
 @media (min-width: 901px) {
   .rail-navigation {
     display: block;
@@ -99,9 +136,12 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
     inset: 0 calc(-1 * ((100vw - min(100vw, var(--page-width))) / 2 + var(--page-gutter))) 0 0;
     pointer-events: none;
     opacity: 0;
-    transition: opacity .18s ease;
+    transition: opacity 0.18s ease;
   }
-  section:hover .rail-navigation, .entity-rail:focus-within .rail-navigation { opacity: 1; }
+  section:hover .rail-navigation,
+  .entity-rail:focus-within .rail-navigation {
+    opacity: 1;
+  }
   .rail-arrow {
     position: absolute;
     top: 50%;
@@ -119,11 +159,20 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
     box-shadow: 0 2px 12px #302e2826;
     pointer-events: none;
   }
-  section:hover .rail-arrow, .entity-rail:focus-within .rail-arrow { pointer-events: auto; }
-  .rail-arrow--previous { left: 16px; }
-  .rail-arrow--next { right: 16px; }
+  section:hover .rail-arrow,
+  .entity-rail:focus-within .rail-arrow {
+    pointer-events: auto;
+  }
+  .rail-arrow--previous {
+    left: 16px;
+  }
+  .rail-arrow--next {
+    right: 16px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rail-navigation { transition: none; }
+  .rail-navigation {
+    transition: none;
+  }
 }
 </style>

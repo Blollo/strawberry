@@ -20,7 +20,12 @@ const { publicBookCategories, uncategorizedBooks, loaded } = usePortfolio();
       <template v-if="!loaded"><SkeletonCard v-for="n in 3" :key="n" /></template>
       <CategoryCard v-for="category in publicBookCategories" :key="category.id" :category="category" kind="books" />
     </div>
-    <Editable v-if="loaded && !publicBookCategories.length && !uncategorizedBooks.length" as="p" :target="{ setting: 'booksEmpty' }" label="messaggio senza libri" />
+    <Editable
+      v-if="loaded && !publicBookCategories.length && !uncategorizedBooks.length"
+      as="p"
+      :target="{ setting: 'booksEmpty' }"
+      label="messaggio senza libri"
+    />
   </section>
   <section v-if="uncategorizedBooks.length">
     <h2>Altri libri</h2>

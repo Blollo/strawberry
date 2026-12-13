@@ -8,24 +8,57 @@ import FramedImage from '../components/images/FramedImage.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
 const { selected, auth, publicBookCategories, loaded } = usePortfolio();
-const category = computed(() => publicBookCategories.value.find(category => String(category.id) === String(selected.value?.category_id)));
+const category = computed(() =>
+  publicBookCategories.value.find((category) => String(category.id) === String(selected.value?.category_id)),
+);
 </script>
 
 <template>
   <section v-if="selected" class="detail">
-    <Editable v-if="selected.cover || auth" kind="image" class="detail-cover" :target="{ book: selected.id, field: 'cover' }" label="copertina">
-      <FramedImage v-if="selected.cover" :src="selected.cover" :fit="selected.cover_fit || 'contain'" :focus="selected.cover_focus" :alt="selected.title" eager />
+    <Editable
+      v-if="selected.cover || auth"
+      kind="image"
+      class="detail-cover"
+      :target="{ book: selected.id, field: 'cover' }"
+      label="copertina"
+    >
+      <FramedImage
+        v-if="selected.cover"
+        :src="selected.cover"
+        :fit="selected.cover_fit || 'contain'"
+        :focus="selected.cover_focus"
+        :alt="selected.title"
+        eager
+      />
       <div v-else class="blank-cover">{{ selected.title }}</div>
     </Editable>
     <div>
-      <RouterLink v-if="category" :to="{ name: 'book-category', params: { id: category.id } }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> {{ category.title }}</RouterLink>
-      <RouterLink v-else :to="{ name: 'books' }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Libri</RouterLink>
+      <RouterLink v-if="category" :to="{ name: 'book-category', params: { id: category.id } }"
+        ><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" />
+        {{ category.title }}</RouterLink
+      >
+      <RouterLink v-else :to="{ name: 'books' }"
+        ><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Libri</RouterLink
+      >
       <Editable as="h1" :target="{ book: selected.id, field: 'title' }" label="titolo del libro" required />
-      <Editable as="p" class="prose" kind="multiline" :rows="12" :target="{ book: selected.id, field: 'description' }" label="descrizione del libro" />
-      <Editable v-if="selected.chapters.length" as="h2" :target="{ setting: 'bookReadTitle' }" label="titolo elenco capitoli" required />
+      <Editable
+        as="p"
+        class="prose"
+        kind="multiline"
+        :rows="12"
+        :target="{ book: selected.id, field: 'description' }"
+        label="descrizione del libro"
+      />
+      <Editable
+        v-if="selected.chapters.length"
+        as="h2"
+        :target="{ setting: 'bookReadTitle' }"
+        label="titolo elenco capitoli"
+        required
+      />
       <ol>
-        <li v-for="(chapter,i) in selected.chapters" :key="i">
-          <RouterLink :to="{ name: 'read', params: { id: selected.id, chapter: i } }">{{chapter.title}}</RouterLink>
+        <li v-for="(chapter, i) in selected.chapters" :key="i">
+          <RouterLink :to="{ name: 'read', params: { id: selected.id, chapter: i } }">{{ chapter.title }}</RouterLink>
         </li>
       </ol>
     </div>
@@ -42,9 +75,20 @@ const category = computed(() => publicBookCategories.value.find(category => Stri
 </template>
 
 <style scoped>
-.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; }
-.detail > div:only-child { grid-column: 1 / -1; max-width: 720px; margin-inline: auto; width: 100%; }
-.detail h1 { margin-top: 24px; }
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 64px;
+}
+.detail > div:only-child {
+  grid-column: 1 / -1;
+  max-width: 720px;
+  margin-inline: auto;
+  width: 100%;
+}
+.detail h1 {
+  margin-top: 24px;
+}
 @media (width > 600px) {
   /* The cover stays in view beside a long description, and fits under the compact header. */
   .detail > .detail-cover {
@@ -57,10 +101,19 @@ const category = computed(() => publicBookCategories.value.find(category => Stri
   }
 }
 @media (max-width: 900px) {
-  .detail { gap: 32px; }
+  .detail {
+    gap: 32px;
+  }
 }
 @media (max-width: 600px) {
-  .detail { grid-template-columns: 1fr; gap: 24px; }
-  .detail-cover { width: 100%; max-width: 320px; margin-inline: auto; }
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .detail-cover {
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+  }
 }
 </style>

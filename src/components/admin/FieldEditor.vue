@@ -10,17 +10,39 @@ const { field, busy, saveField, closeField, uploadFieldImage } = usePortfolio();
 
 <template>
   <EditorDialog
-    v-if="field" :title="'Modifica ' + field.label"
+    v-if="field"
+    :title="'Modifica ' + field.label"
     :class="{ 'editor--wide': field.kind === 'multiline' && field.rows > 10 }"
-    @close="closeField" @submit="saveField"
+    @close="closeField"
+    @submit="saveField"
   >
     <template v-if="field.kind === 'image'">
-      <ImageUpload label="Scegli immagine" :preview="field.value" :disabled="busy" @select="uploadFieldImage($event[0])" />
-      <ImagePlacement v-if="field.value" v-model:fit="field.fit" v-model:focus="field.focus" :src="field.value" :ratio="field.ratio" />
-      <button v-if="field.value && !field.required" type="button" class="secondary" @click="field.value = ''">Rimuovi immagine</button>
+      <ImageUpload
+        label="Scegli immagine"
+        :preview="field.value"
+        :disabled="busy"
+        @select="uploadFieldImage($event[0])"
+      />
+      <ImagePlacement
+        v-if="field.value"
+        v-model:fit="field.fit"
+        v-model:focus="field.focus"
+        :src="field.value"
+        :ratio="field.ratio"
+      />
+      <button v-if="field.value && !field.required" type="button" class="secondary" @click="field.value = ''">
+        Rimuovi immagine
+      </button>
     </template>
-    <FormattedTextarea v-else-if="field.kind === 'multiline'" v-model="field.value" label="Testo" :rows="field.rows" :required="field.required" autofocus />
-    <label v-else>Testo<input v-model="field.value" maxlength="255" :required="field.required" autofocus></label>
+    <FormattedTextarea
+      v-else-if="field.kind === 'multiline'"
+      v-model="field.value"
+      label="Testo"
+      :rows="field.rows"
+      :required="field.required"
+      autofocus
+    />
+    <label v-else>Testo<input v-model="field.value" maxlength="255" :required="field.required" autofocus /></label>
     <template #actions>
       <button type="button" class="secondary" @click="closeField">Annulla</button>
       <button type="submit" :disabled="busy">{{ busy ? 'Attendi…' : 'Salva' }}</button>

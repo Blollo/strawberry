@@ -9,7 +9,7 @@ const portfolioKey = Symbol('portfolio');
 /** Default focal point of an image: its center (a CSS object-position). */
 export const CENTER = '50% 50%';
 
-const clone = value => JSON.parse(JSON.stringify(value));
+const clone = (value) => JSON.parse(JSON.stringify(value));
 
 /** Moves list[index] by direction (-1 or 1) in place; returns false at the bounds. */
 function moveItem(list, index, direction) {
@@ -53,24 +53,34 @@ export function providePortfolio() {
   const website = ref('');
   const route = useRoute();
   const router = useRouter();
-  watch(() => route.fullPath, () => { error.value = ''; });
+  watch(
+    () => route.fullPath,
+    () => {
+      error.value = '';
+    },
+  );
   const api = createApi(() => csrf.value);
 
-  const publicBookCategories = computed(() => bookCategories.value.filter(category => category.visible));
-  const publicBooks = computed(() => books.value.filter(book => book.visible && (
-    book.category_id == null || publicBookCategories.value.some(category => String(category.id) === String(book.category_id))
-  )));
-  const selectedBookCategory = computed(() => publicBookCategories.value.find(category => String(category.id) === route.params.id));
-  const booksInCategory = id => publicBooks.value.filter(book => String(book.category_id) === String(id));
-  const uncategorizedBooks = computed(() => publicBooks.value.filter(book => book.category_id == null));
-  const selected = computed(() => publicBooks.value.find(
-    book => String(book.id) === route.params.id,
-  ));
+  const publicBookCategories = computed(() => bookCategories.value.filter((category) => category.visible));
+  const publicBooks = computed(() =>
+    books.value.filter(
+      (book) =>
+        book.visible &&
+        (book.category_id == null ||
+          publicBookCategories.value.some((category) => String(category.id) === String(book.category_id))),
+    ),
+  );
+  const selectedBookCategory = computed(() =>
+    publicBookCategories.value.find((category) => String(category.id) === route.params.id),
+  );
+  const booksInCategory = (id) => publicBooks.value.filter((book) => String(book.category_id) === String(id));
+  const uncategorizedBooks = computed(() => publicBooks.value.filter((book) => book.category_id == null));
+  const selected = computed(() => publicBooks.value.find((book) => String(book.id) === route.params.id));
   const chapterIndex = computed(() => Number(route.params.chapter || 0));
-  const publicCategories = computed(() => categories.value.filter(category => category.visible));
-  const selectedCategory = computed(() => publicCategories.value.find(
-    category => String(category.id) === route.params.id,
-  ));
+  const publicCategories = computed(() => categories.value.filter((category) => category.visible));
+  const selectedCategory = computed(() =>
+    publicCategories.value.find((category) => String(category.id) === route.params.id),
+  );
 
   function clearFeedback() {
     error.value = '';
@@ -101,14 +111,17 @@ export function providePortfolio() {
     if (auth.value) backfillPlaceholders();
   }
 
-  const placeholderFor = src => placeholders.value[src];
+  const placeholderFor = (src) => placeholders.value[src];
 
   function contentImages() {
     return [
-      ...books.value.map(book => book.cover),
-      ...bookCategories.value.map(category => category.cover),
-      ...categories.value.flatMap(category => [category.cover, ...(category.photos ?? []).map(photo => photo.image)]),
-      ...Object.keys(siteImageDefaults).map(key => settings.value?.[key]),
+      ...books.value.map((book) => book.cover),
+      ...bookCategories.value.map((category) => category.cover),
+      ...categories.value.flatMap((category) => [
+        category.cover,
+        ...(category.photos ?? []).map((photo) => photo.image),
+      ]),
+      ...Object.keys(siteImageDefaults).map((key) => settings.value?.[key]),
     ];
   }
 
@@ -123,8 +136,16 @@ export function providePortfolio() {
     backfilling = true;
     try {
       let url;
-      while (auth.value && (url = contentImages().find(image => typeof image === 'string'
-        && image.startsWith('/uploads/') && !placeholders.value[image] && !backfillTried.has(image)))) {
+      while (
+        auth.value &&
+        (url = contentImages().find(
+          (image) =>
+            typeof image === 'string' &&
+            image.startsWith('/uploads/') &&
+            !placeholders.value[image] &&
+            !backfillTried.has(image),
+        ))
+      ) {
         backfillTried.add(url);
         try {
           const response = await fetch(url);
@@ -188,7 +209,16 @@ export function providePortfolio() {
 
   function newBook(categoryId = null) {
     clearFeedback();
-    edit.value = { category_id: categoryId, title: '', description: '', cover: '', cover_fit: 'contain', cover_focus: CENTER, visible: true, chapters: [] };
+    edit.value = {
+      category_id: categoryId,
+      title: '',
+      description: '',
+      cover: '',
+      cover_fit: 'contain',
+      cover_focus: CENTER,
+      visible: true,
+      chapters: [],
+    };
   }
 
   function editBook(book) {
@@ -238,15 +268,35 @@ export function providePortfolio() {
    * An image field `x` keeps its placement in `x_fit` and `x_focus`.
    */
   function locate(target) {
-    if (target.bookCategory !== undefined) return {
-      list: bookCategories.value, id: target.bookCategory, action: 'book-category-save',
-      fit: 'cover', missing: 'Categoria non trovata.',
-    };
+    if (target.bookCategory !== undefined)
+      return {
+        list: bookCategories.value,
+        id: target.bookCategory,
+        action: 'book-category-save',
+        fit: 'cover',
+        missing: 'Categoria non trovata.',
+      };
     return target.category === undefined
-      ? { list: books.value, id: target.book, children: 'chapters', index: target.chapter, action: 'save',
-        fit: 'contain', missing: 'Libro non trovato.', missingChild: 'Capitolo non trovato.' }
-      : { list: categories.value, id: target.category, children: 'photos', index: target.photo, action: 'category-save',
-        fit: 'cover', missing: 'Categoria non trovata.', missingChild: 'Foto non trovata.' };
+      ? {
+          list: books.value,
+          id: target.book,
+          children: 'chapters',
+          index: target.chapter,
+          action: 'save',
+          fit: 'contain',
+          missing: 'Libro non trovato.',
+          missingChild: 'Capitolo non trovato.',
+        }
+      : {
+          list: categories.value,
+          id: target.category,
+          children: 'photos',
+          index: target.photo,
+          action: 'category-save',
+          fit: 'cover',
+          missing: 'Categoria non trovata.',
+          missingChild: 'Foto non trovata.',
+        };
   }
 
   function ownerIn(root, place) {
@@ -254,9 +304,15 @@ export function providePortfolio() {
   }
 
   function readField(target) {
-    if (target.setting) return settings.value[target.setting] ?? siteTextDefaults[target.setting] ?? siteImageDefaults[target.setting] ?? '';
+    if (target.setting)
+      return (
+        settings.value[target.setting] ?? siteTextDefaults[target.setting] ?? siteImageDefaults[target.setting] ?? ''
+      );
     const place = locate(target);
-    const owner = ownerIn(place.list.find(item => item.id === place.id), place);
+    const owner = ownerIn(
+      place.list.find((item) => item.id === place.id),
+      place,
+    );
     return owner?.[target.field] ?? '';
   }
 
@@ -304,7 +360,7 @@ export function providePortfolio() {
         settings.value = result.settings ?? { ...settings.value, ...changes };
       } else {
         const place = locate(target);
-        const original = place.list.find(item => item.id === place.id);
+        const original = place.list.find((item) => item.id === place.id);
         if (!original) throw Error(place.missing);
         const copy = clone(original);
         const owner = ownerIn(copy, place);
@@ -327,7 +383,7 @@ export function providePortfolio() {
   }
 
   function adminBooksInCategory(categoryId) {
-    return books.value.filter(book => String(book.category_id ?? '') === String(categoryId ?? ''));
+    return books.value.filter((book) => String(book.category_id ?? '') === String(categoryId ?? ''));
   }
 
   function moveBook(categoryId, index, direction) {
@@ -335,7 +391,7 @@ export function providePortfolio() {
     const list = [...adminBooksInCategory(categoryId)];
     if (!moveItem(list, index, direction)) return;
     return run(async () => {
-      await api('book-order', { category_id: categoryId, ids: list.map(book => book.id) });
+      await api('book-order', { category_id: categoryId, ids: list.map((book) => book.id) });
       await refresh();
     });
   }
@@ -366,7 +422,15 @@ export function providePortfolio() {
 
   function newCategory() {
     clearFeedback();
-    categoryEdit.value = { title: '', description: '', cover: '', cover_fit: 'cover', cover_focus: CENTER, visible: true, photos: [] };
+    categoryEdit.value = {
+      title: '',
+      description: '',
+      cover: '',
+      cover_fit: 'cover',
+      cover_focus: CENTER,
+      visible: true,
+      photos: [],
+    };
   }
 
   function editCategory(category) {
@@ -395,7 +459,10 @@ export function providePortfolio() {
         draft.photos.push({ image: await uploadImage(file), image_fit: 'cover', image_focus: CENTER, caption: '' });
       }
       noticeType.value = 'success';
-      notice.value = list.length === 1 ? 'Foto caricata. Salva per pubblicarla.' : `${list.length} foto caricate. Salva per pubblicarle.`;
+      notice.value =
+        list.length === 1
+          ? 'Foto caricata. Salva per pubblicarla.'
+          : `${list.length} foto caricate. Salva per pubblicarle.`;
     });
   }
 
@@ -431,14 +498,21 @@ export function providePortfolio() {
     const list = [...categories.value];
     if (!moveItem(list, index, direction)) return;
     return run(async () => {
-      await api('category-order', { ids: list.map(category => category.id) });
+      await api('category-order', { ids: list.map((category) => category.id) });
       await refresh();
     });
   }
 
   function newBookCategory() {
     clearFeedback();
-    bookCategoryEdit.value = { title: '', description: '', cover: '', cover_fit: 'cover', cover_focus: CENTER, visible: true };
+    bookCategoryEdit.value = {
+      title: '',
+      description: '',
+      cover: '',
+      cover_fit: 'cover',
+      cover_focus: CENTER,
+      visible: true,
+    };
   }
 
   function editBookCategory(category) {
@@ -450,7 +524,9 @@ export function providePortfolio() {
     clearFeedback();
     bookCategoryEdit.value = null;
   }
-  function uploadBookCategoryCover(file) { return uploadInto(bookCategoryEdit.value, 'cover', file); }
+  function uploadBookCategoryCover(file) {
+    return uploadInto(bookCategoryEdit.value, 'cover', file);
+  }
 
   function saveBookCategory() {
     return run(async () => {
@@ -475,21 +551,77 @@ export function providePortfolio() {
     const list = [...bookCategories.value];
     if (!moveItem(list, index, direction)) return;
     return run(async () => {
-      await api('book-category-order', { ids: list.map(category => category.id) });
+      await api('book-category-order', { ids: list.map((category) => category.id) });
       await refresh();
     });
   }
 
   const portfolio = {
-    bookCategories, bookCategoryEdit, publicBookCategories, selectedBookCategory, booksInCategory, uncategorizedBooks,
-    newBookCategory, editBookCategory, closeBookCategoryEditor, uploadBookCategoryCover,
-    saveBookCategory, deleteBookCategory, moveBookCategory,
-    books, categories, settings, loaded, placeholderFor, auth, uploadLimit, error, notice, noticeType, busy, edit, categoryEdit, field, email, password,
-    message, website, publicBooks, selected, chapterIndex, publicCategories, selectedCategory, sendContact,
-    api, run, login, logout, newBook, editBook, closeEditor, upload,
-    adminBooksInCategory, moveBook, move, saveBook, deleteBook, readField, openField, closeField, uploadFieldImage, saveField,
-    newCategory, editCategory, closeCategoryEditor, uploadCategoryCover, uploadPhotos,
-    movePhoto, removePhoto, saveCategory, deleteCategory, moveCategory,
+    bookCategories,
+    bookCategoryEdit,
+    publicBookCategories,
+    selectedBookCategory,
+    booksInCategory,
+    uncategorizedBooks,
+    newBookCategory,
+    editBookCategory,
+    closeBookCategoryEditor,
+    uploadBookCategoryCover,
+    saveBookCategory,
+    deleteBookCategory,
+    moveBookCategory,
+    books,
+    categories,
+    settings,
+    loaded,
+    placeholderFor,
+    auth,
+    uploadLimit,
+    error,
+    notice,
+    noticeType,
+    busy,
+    edit,
+    categoryEdit,
+    field,
+    email,
+    password,
+    message,
+    website,
+    publicBooks,
+    selected,
+    chapterIndex,
+    publicCategories,
+    selectedCategory,
+    sendContact,
+    api,
+    run,
+    login,
+    logout,
+    newBook,
+    editBook,
+    closeEditor,
+    upload,
+    adminBooksInCategory,
+    moveBook,
+    move,
+    saveBook,
+    deleteBook,
+    readField,
+    openField,
+    closeField,
+    uploadFieldImage,
+    saveField,
+    newCategory,
+    editCategory,
+    closeCategoryEditor,
+    uploadCategoryCover,
+    uploadPhotos,
+    movePhoto,
+    removePhoto,
+    saveCategory,
+    deleteCategory,
+    moveCategory,
   };
   provide(portfolioKey, portfolio);
   return portfolio;

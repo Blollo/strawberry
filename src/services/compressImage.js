@@ -38,7 +38,7 @@ export async function compressImage(file, options = {}) {
 }
 
 export function formatMB(bytes) {
-  return `${(Math.floor(bytes / 1024 / 1024 * 10) / 10).toLocaleString('it-IT')} MB`;
+  return `${(Math.floor((bytes / 1024 / 1024) * 10) / 10).toLocaleString('it-IT')} MB`;
 }
 
 function rename(name, type) {
@@ -68,7 +68,7 @@ async function encodeImage(image, width, height, type, quality) {
   }
   context.imageSmoothingQuality = 'high';
   context.drawImage(image.source, 0, 0, width, height);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, type, quality));
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, quality));
   // Browsers that cannot encode WebP silently return PNG; fall back to JPEG.
   if (!blob || blob.type !== type) {
     if (type !== 'image/jpeg') return encodeImage(image, width, height, 'image/jpeg', quality);

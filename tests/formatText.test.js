@@ -5,7 +5,10 @@ import { formatText, plainText } from '../src/content/formatText.js';
 const BREAK = '<span class="scene-break" role="separator"></span>';
 
 test('plain text is escaped and keeps its line breaks', () => {
-  assert.equal(formatText('Uno <b>"due"</b> & l\'altro\ntre'), 'Uno &lt;b&gt;&quot;due&quot;&lt;/b&gt; &amp; l&#39;altro\ntre');
+  assert.equal(
+    formatText('Uno <b>"due"</b> & l\'altro\ntre'),
+    'Uno &lt;b&gt;&quot;due&quot;&lt;/b&gt; &amp; l&#39;altro\ntre',
+  );
   assert.equal(formatText(''), '');
   assert.equal(formatText(null), '');
 });

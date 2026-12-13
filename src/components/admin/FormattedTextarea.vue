@@ -57,7 +57,10 @@ function toggle(marker) {
 
   // Markers never span lines, so each line of the selection gets its own pair.
   const selected = value.slice(start, end);
-  const text = selected.split('\n').map(line => line.trim() ? line.replace(/^(\s*)(.*?)(\s*)$/, `$1${marker}$2${marker}$3`) : line).join('\n');
+  const text = selected
+    .split('\n')
+    .map((line) => (line.trim() ? line.replace(/^(\s*)(.*?)(\s*)$/, `$1${marker}$2${marker}$3`) : line))
+    .join('\n');
   if (start === end) replace(start, end, marker + marker, start + size, start + size);
   else replace(start, end, text, start + size, start + text.length - size);
 }
@@ -85,31 +88,96 @@ function shortcut(event) {
     <div class="formatted-field-head">
       <label :for="id">{{ props.label }}</label>
       <div class="formatted-toolbar" role="toolbar" :aria-label="'Formattazione ' + props.label" :aria-controls="id">
-        <button type="button" class="icon-button" title="Grassetto (Ctrl+B)" aria-label="Grassetto" :disabled="preview" @mousedown.prevent @click="toggle(BOLD)">
+        <button
+          type="button"
+          class="icon-button"
+          title="Grassetto (Ctrl+B)"
+          aria-label="Grassetto"
+          :disabled="preview"
+          @mousedown.prevent
+          @click="toggle(BOLD)"
+        >
           <Bold :size="18" aria-hidden="true" />
         </button>
-        <button type="button" class="icon-button" title="Corsivo (Ctrl+I)" aria-label="Corsivo" :disabled="preview" @mousedown.prevent @click="toggle(ITALIC)">
+        <button
+          type="button"
+          class="icon-button"
+          title="Corsivo (Ctrl+I)"
+          aria-label="Corsivo"
+          :disabled="preview"
+          @mousedown.prevent
+          @click="toggle(ITALIC)"
+        >
           <Italic :size="18" aria-hidden="true" />
         </button>
-        <button type="button" class="icon-button" title="Cambio scena" aria-label="Cambio scena" :disabled="preview" @mousedown.prevent @click="sceneBreak">
+        <button
+          type="button"
+          class="icon-button"
+          title="Cambio scena"
+          aria-label="Cambio scena"
+          :disabled="preview"
+          @mousedown.prevent
+          @click="sceneBreak"
+        >
           <SeparatorHorizontal :size="18" aria-hidden="true" />
         </button>
-        <button type="button" class="icon-button" :title="preview ? 'Torna al testo' : 'Anteprima'" aria-label="Anteprima" :aria-pressed="preview" @click="preview = !preview">
+        <button
+          type="button"
+          class="icon-button"
+          :title="preview ? 'Torna al testo' : 'Anteprima'"
+          aria-label="Anteprima"
+          :aria-pressed="preview"
+          @click="preview = !preview"
+        >
           <component :is="preview ? EyeOff : Eye" :size="18" aria-hidden="true" />
         </button>
       </div>
     </div>
-    <textarea v-show="!preview" :id="id" ref="textarea" v-model="model" v-bind="$attrs" @keydown="shortcut" @invalid="preview = false" />
+    <textarea
+      v-show="!preview"
+      :id="id"
+      ref="textarea"
+      v-model="model"
+      v-bind="$attrs"
+      @keydown="shortcut"
+      @invalid="preview = false"
+    />
     <div v-if="preview" class="formatted-preview prose" :style="{ '--rows': $attrs.rows || 4 }" v-html="previewHtml" />
     <p class="field-hint">**grassetto** · *corsivo* · *** su una riga per il cambio scena</p>
   </div>
 </template>
 
 <style scoped>
-.formatted-field { display: grid; gap: 8px; min-width: 0; }
-.formatted-field-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
-.formatted-toolbar { display: flex; gap: 2px; }
-.formatted-toolbar .icon-button { border-radius: 4px; }
-.formatted-toolbar .icon-button[aria-pressed="true"] { background: var(--surface); }
-.formatted-preview { min-height: calc(var(--rows) * 1.6em + 30px); max-height: 60dvh; overflow-y: auto; padding: 14px 16px; border: 1px dashed #a9a294; border-radius: 4px; background: #fffdfa; font-size: 18px; }
+.formatted-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.formatted-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.formatted-toolbar {
+  display: flex;
+  gap: 2px;
+}
+.formatted-toolbar .icon-button {
+  border-radius: 4px;
+}
+.formatted-toolbar .icon-button[aria-pressed='true'] {
+  background: var(--surface);
+}
+.formatted-preview {
+  min-height: calc(var(--rows) * 1.6em + 30px);
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px dashed #a9a294;
+  border-radius: 4px;
+  background: #fffdfa;
+  font-size: 18px;
+}
 </style>

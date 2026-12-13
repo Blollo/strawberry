@@ -18,17 +18,24 @@ const photoRatio = shallowRef(0);
 const dragging = shallowRef(false);
 let drag;
 
-watch(fit, value => {
-  // Retire old modes when editing. Published images keep their saved fit until saved again.
-  if (value === 'scale-down') fit.value = 'contain';
-  if (value === 'fill') fit.value = 'cover';
-  if (value !== 'cover') endDrag();
-}, { immediate: true });
+watch(
+  fit,
+  (value) => {
+    // Retire old modes when editing. Published images keep their saved fit until saved again.
+    if (value === 'scale-down') fit.value = 'contain';
+    if (value === 'fill') fit.value = 'cover';
+    if (value !== 'cover') endDrag();
+  },
+  { immediate: true },
+);
 
-watch(() => props.src, () => {
-  photoRatio.value = 0;
-  endDrag();
-});
+watch(
+  () => props.src,
+  () => {
+    photoRatio.value = 0;
+    endDrag();
+  },
+);
 
 function readImageSize({ currentTarget: image }) {
   photoRatio.value = image.naturalWidth / image.naturalHeight;
@@ -58,8 +65,8 @@ const cropStyle = computed(() => {
   return {
     width: width + '%',
     height: height + '%',
-    left: (100 - width) * position.value.x / 100 + '%',
-    top: (100 - height) * position.value.y / 100 + '%',
+    left: ((100 - width) * position.value.x) / 100 + '%',
+    top: ((100 - height) * position.value.y) / 100 + '%',
   };
 });
 
@@ -84,7 +91,9 @@ function startDrag(event) {
   if (travel <= 0) return;
 
   drag = {
-    axis, travel, pointerId: event.pointerId,
+    axis,
+    travel,
+    pointerId: event.pointerId,
     start: axis === 'x' ? event.clientX : event.clientY,
     position: position.value[axis],
   };
@@ -97,7 +106,7 @@ function moveDrag(event) {
   const delta = (axis === 'x' ? event.clientX : event.clientY) - start;
   if (!dragging.value && Math.abs(delta) < Math.min(3, travel / 2)) return;
   dragging.value = true;
-  setPosition(axis, position + delta / travel * 100);
+  setPosition(axis, position + (delta / travel) * 100);
 }
 
 function endDrag(event) {
@@ -112,27 +121,33 @@ function endDrag(event) {
     <p :id="id + '-title'" class="placement-title">Posizionamento</p>
     <div class="placement-fits">
       <label v-for="option in fits" :key="option.value" class="placement-fit">
-        <input v-model="fit" type="radio" :name="id + '-fit'" :value="option.value">{{ option.label }}
+        <input v-model="fit" type="radio" :name="id + '-fit'" :value="option.value" />{{ option.label }}
       </label>
     </div>
     <p class="placement-hint">{{ hint }}</p>
     <div class="placement-body">
       <div v-if="fit === 'cover'" class="placement-picker">
         <div class="placement-photo" aria-hidden="true">
-          <img :key="src" :src="src" alt="" draggable="false" @load="readImageSize">
+          <img :key="src" :src="src" alt="" draggable="false" @load="readImageSize" />
           <div
-            v-if="crop" class="placement-crop"
+            v-if="crop"
+            class="placement-crop"
             :class="{ 'placement-crop--movable': crop.axis, 'placement-crop--dragging': dragging }"
             :style="cropStyle"
-            @pointerdown="startDrag" @pointermove="moveDrag" @lostpointercapture="endDrag"
+            @pointerdown="startDrag"
+            @pointermove="moveDrag"
+            @lostpointercapture="endDrag"
           ></div>
         </div>
         <label v-if="crop?.axis" class="placement-adjust">
           {{ crop.axis === 'x' ? 'Sposta il ritaglio in orizzontale' : 'Sposta il ritaglio in verticale' }}
           <input
-            type="range" min="0" max="100" :value="position[crop.axis]"
+            type="range"
+            min="0"
+            max="100"
+            :value="position[crop.axis]"
             @input="setPosition(crop.axis, $event.target.valueAsNumber)"
-          >
+          />
         </label>
       </div>
       <figure class="placement-preview">
@@ -144,26 +159,93 @@ function endDrag(event) {
 </template>
 
 <style scoped>
-.placement { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: #fffdfa; font: 14px/1.5 var(--ui); }
-.placement p { margin: 0; }
-.placement-title { font-weight: 600; }
-.placement-fits { display: flex; flex-wrap: wrap; gap: 8px; }
-.placement .placement-fit { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 14px; border: 1px solid #a9a294; border-radius: 999px; cursor: pointer; }
-.placement-fit:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.placement-fit:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.placement-fit input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); }
-.placement-hint { color: var(--muted); }
-.placement-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
-.placement-picker { flex: 1 1 220px; min-width: 0; }
-.placement-photo { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: 4px; user-select: none; }
-.placement-photo img { display: block; max-width: 100%; max-height: 320px; }
+.placement {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffdfa;
+  font: 14px/1.5 var(--ui);
+}
+.placement p {
+  margin: 0;
+}
+.placement-title {
+  font-weight: 600;
+}
+.placement-fits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.placement .placement-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 1px solid #a9a294;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.placement-fit:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.placement-fit:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.placement-fit input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.placement-hint {
+  color: var(--muted);
+}
+.placement-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+.placement-picker {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.placement-photo {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  user-select: none;
+}
+.placement-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+}
 .placement-crop {
   position: absolute;
   border: 2px solid white;
-  box-shadow: 0 0 0 100vmax #0009, inset 0 0 0 1px #0008;
+  box-shadow:
+    0 0 0 100vmax #0009,
+    inset 0 0 0 1px #0008;
 }
-.placement-crop--movable { cursor: grab; touch-action: none; }
-.placement-crop--dragging { cursor: grabbing; }
+.placement-crop--movable {
+  cursor: grab;
+  touch-action: none;
+}
+.placement-crop--dragging {
+  cursor: grabbing;
+}
 .placement-crop--movable::after {
   content: '';
   position: absolute;
@@ -176,9 +258,31 @@ function endDrag(event) {
   background-repeat: no-repeat;
   pointer-events: none;
 }
-.placement .placement-adjust { gap: 0; max-width: 320px; margin-top: 8px; }
-.placement-adjust input { min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); cursor: pointer; }
-.placement-preview { width: min(160px, 100%); margin: 0; }
-.placement-preview .framed--contain, .placement-preview .framed--scale-down { padding: 12px; }
-.placement-preview figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.placement .placement-adjust {
+  gap: 0;
+  max-width: 320px;
+  margin-top: 8px;
+}
+.placement-adjust input {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.placement-preview {
+  width: min(160px, 100%);
+  margin: 0;
+}
+.placement-preview .framed--contain,
+.placement-preview .framed--scale-down {
+  padding: 12px;
+}
+.placement-preview figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
 </style>

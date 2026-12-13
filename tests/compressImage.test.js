@@ -12,7 +12,14 @@ function fakeCodec({ width = 6000, height = 4000, bytesPerPixel = 0.5 } = {}) {
   return {
     calls,
     closed: () => closed,
-    decode: async () => ({ source: {}, width, height, close: () => { closed = true; } }),
+    decode: async () => ({
+      source: {},
+      width,
+      height,
+      close: () => {
+        closed = true;
+      },
+    }),
     encode: async (image, w, h, type, quality) => {
       calls.push({ w, h, type, quality });
       const size = Math.round(w * h * bytesPerPixel * quality);
@@ -45,10 +52,22 @@ test('large photos are re-encoded as JPEG under the limit, keeping their name', 
 test('quality drops before the image is shrunk further', async () => {
   const codec = fakeCodec({ width: 3000, height: 2000, bytesPerPixel: 1 });
   await compressImage(fileOf(7 * MB, 'a.jpg', 'image/jpeg'), codec);
-  assert.deepEqual(codec.calls.map(call => [call.w, call.quality]), [[3000, 0.9], [3000, 0.8]]);
+  assert.deepEqual(
+    codec.calls.map((call) => [call.w, call.quality]),
+    [
+      [3000, 0.9],
+      [3000, 0.8],
+    ],
+  );
   const shrinking = fakeCodec({ width: 3000, height: 2000, bytesPerPixel: 2 });
   await compressImage(fileOf(12 * MB, 'b.jpg', 'image/jpeg'), shrinking);
-  assert.deepEqual(shrinking.calls.slice(2, 4).map(call => [call.w, call.quality]), [[3000, 0.7], [2250, 0.9]]);
+  assert.deepEqual(
+    shrinking.calls.slice(2, 4).map((call) => [call.w, call.quality]),
+    [
+      [3000, 0.7],
+      [2250, 0.9],
+    ],
+  );
 });
 
 test('PNG keeps transparency by becoming WebP', async () => {
@@ -68,7 +87,10 @@ test('the limit can be lowered to what the server accepts', async () => {
   const limit = 2 * MB;
   const result = await compressImage(fileOf(3 * MB, 'IMG_0001.jpg', 'image/jpeg'), { ...codec, maxBytes: limit });
   assert.ok(result.size <= limit);
-  await assert.rejects(compressImage(fileOf(3 * MB, 'x.jpg', 'image/jpeg'), { ...fakeCodec({ bytesPerPixel: 1000 }), maxBytes: limit }), /2 MB/);
+  await assert.rejects(
+    compressImage(fileOf(3 * MB, 'x.jpg', 'image/jpeg'), { ...fakeCodec({ bytesPerPixel: 1000 }), maxBytes: limit }),
+    /2 MB/,
+  );
   assert.equal(formatMB(8 * MB - 65536), '7,9 MB');
 });
 

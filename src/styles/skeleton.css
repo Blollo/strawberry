@@ -3,13 +3,27 @@
 .skeleton {
   display: block;
   border-radius: 4px;
-  background: linear-gradient(100deg, var(--skeleton-base) 40%, var(--skeleton-shine) 50%, var(--skeleton-base) 60%) var(--skeleton-base);
+  background: linear-gradient(100deg, var(--skeleton-base) 40%, var(--skeleton-shine) 50%, var(--skeleton-base) 60%)
+    var(--skeleton-base);
   background-size: 300% 100%;
   animation: shimmer 1.6s linear infinite;
 }
-@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.skeleton-image { width: 100%; aspect-ratio: var(--ratio, 4 / 5); border-radius: 0; }
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.skeleton-image {
+  width: 100%;
+  aspect-ratio: var(--ratio, 4 / 5);
+  border-radius: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
+  .skeleton {
+    animation: none;
+  }
 }

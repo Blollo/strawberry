@@ -3,7 +3,9 @@ import { afterEach, test } from 'node:test';
 import { createApi } from '../src/services/api.js';
 
 const originalFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = originalFetch; });
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
 // Exercise the transport contract independently of a configured PHP server.
 test('reads use GET and mutations read the latest CSRF token', async () => {
@@ -19,11 +21,14 @@ test('reads use GET and mutations read the latest CSRF token', async () => {
   await api('save', { title: 'Book' });
   assert.deepEqual(requests, [
     ['/api/index.php?action=content', {}],
-    ['/api/index.php?action=save', {
-      method: 'POST',
-      headers: { 'X-CSRF-Token': 'second', 'Content-Type': 'application/json' },
-      body: '{"title":"Book"}',
-    }],
+    [
+      '/api/index.php?action=save',
+      {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': 'second', 'Content-Type': 'application/json' },
+        body: '{"title":"Book"}',
+      },
+    ],
   ]);
 });
 
@@ -48,7 +53,12 @@ test('API errors preserve the server message and fallback', async () => {
 });
 
 test('non-JSON responses retain the backend configuration message', async () => {
-  globalThis.fetch = async () => ({ ok: true, json: async () => { throw new SyntaxError(); } });
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => {
+      throw new SyntaxError();
+    },
+  });
   await assert.rejects(createApi(() => '')('session'), {
     message: 'Servizio non disponibile: configura il backend PHP.',
   });
@@ -59,6 +69,9 @@ test('every editable site text is accepted by the PHP settings whitelist', async
   const { siteTextDefaults } = await import('../src/content/siteTexts.js');
   const php = await readFile(new URL('../public/api/handlers/content.php', import.meta.url), 'utf8');
   const list = php.match(/const SITE_TEXT_KEYS = \[([\s\S]*?)\];/)[1];
-  const keys = [...list.matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.deepEqual(Object.keys(siteTextDefaults).filter(key => !keys.includes(key)), []);
+  const keys = [...list.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(
+    Object.keys(siteTextDefaults).filter((key) => !keys.includes(key)),
+    [],
+  );
 });

@@ -1,4 +1,5 @@
 <?php
+
 return [
     'site_url' => 'SITE_URL',
     'dsn' => 'mysql:host=MYSQL_HOST;dbname=MYSQL_DBNAME;charset=utf8mb4',
@@ -12,6 +13,6 @@ return [
         'port' => 465,
         'security' => 'ssl',
         'username' => 'NO_REPLY_EMAIL',
-        'password' => 'EMAIL_PASSWORD',
-    ],
+        'password' => 'EMAIL_PASSWORD'
+    ]
 ];

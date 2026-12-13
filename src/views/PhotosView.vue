@@ -19,6 +19,11 @@ const { publicCategories, loaded } = usePortfolio();
       <template v-if="!loaded"><SkeletonCard v-for="n in 3" :key="n" /></template>
       <CategoryCard v-for="category in publicCategories" :key="category.id" :category="category" />
     </div>
-    <Editable v-if="loaded && !publicCategories.length" as="p" :target="{ setting: 'photosEmpty' }" label="messaggio senza foto" />
+    <Editable
+      v-if="loaded && !publicCategories.length"
+      as="p"
+      :target="{ setting: 'photosEmpty' }"
+      label="messaggio senza foto"
+    />
   </section>
 </template>

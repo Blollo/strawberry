@@ -39,10 +39,11 @@ export const canMakePlaceholders = () => typeof createImageBitmap === 'function'
 export function blurredPlaceholder(placeholder) {
   if (!placeholder?.data) return null;
   const { data, width, height } = placeholder;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">`
-    + '<filter id="b" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">'
-    + '<feGaussianBlur stdDeviation="1" edgeMode="duplicate"/>'
-    + '<feComponentTransfer><feFuncA type="discrete" tableValues="1 1"/></feComponentTransfer>'
-    + `</filter><image width="${width}" height="${height}" preserveAspectRatio="none" filter="url(#b)" href="${data}"/></svg>`;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
+    '<filter id="b" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
+    '<feGaussianBlur stdDeviation="1" edgeMode="duplicate"/>' +
+    '<feComponentTransfer><feFuncA type="discrete" tableValues="1 1"/></feComponentTransfer>' +
+    `</filter><image width="${width}" height="${height}" preserveAspectRatio="none" filter="url(#b)" href="${data}"/></svg>`;
   return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 }
