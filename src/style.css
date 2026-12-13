@@ -23,6 +23,7 @@
   --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --page-width: 1240px;
   --page-gutter: clamp(24px, 5vw, 64px);
+  --compact-header-content-height: 63px;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 128px; }
@@ -41,7 +42,7 @@ main:has(> .hero) { width: 100%; padding-inline: 0; }
 header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--paper); transition: background-color .24s ease, box-shadow .24s ease; }
 .header-content { min-height: 111px; display: flex; align-items: center; justify-content: space-between; gap: 32px; transition: min-height .24s ease, padding .24s ease, gap .24s ease; }
 header.header--compact { background: #f8f6f1f2; box-shadow: 0 4px 20px #302e280a; }
-.header--compact .header-content { min-height: 63px; }
+.header--compact .header-content { min-height: var(--compact-header-content-height); }
 header .wordmark { transition: font-size .24s ease; }
 header.header--compact .wordmark { font-size: 22px; }
 @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
@@ -137,6 +138,17 @@ p { margin: 0 0 24px; }
 .about-page:has(> .about-portrait) > h1 { margin: 0; }
 .about-page > .prose { grid-area: bio; max-width: 65ch; margin: 0; }
 .about-portrait { grid-area: portrait; width: 100%; max-width: 380px; }
+@media (width > 600px) {
+  .detail > .detail-cover, .about-page > .about-portrait {
+    --sticky-image-top: calc(var(--compact-header-content-height) + 1px + 24px);
+    position: sticky;
+    top: var(--sticky-image-top);
+    align-self: start;
+    width: min(100%, calc((100dvh - var(--sticky-image-top) - 24px) * var(--sticky-image-ratio)));
+  }
+  .detail-cover { --sticky-image-ratio: 4 / 5; }
+  .about-portrait { --sticky-image-ratio: 3 / 4; }
+}
 li { padding: 8px 0; }
 li a { display: inline-block; padding-block: 8px; }
 .reader-nav { justify-content: space-between; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 24px; font: 14px/1.5 var(--ui); }
