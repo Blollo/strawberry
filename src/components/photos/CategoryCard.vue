@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import Editable from '../admin/Editable.vue';
+import { plainText } from '../../content/formatText.js';
 import FramedImage from '../images/FramedImage.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
 
@@ -46,6 +47,6 @@ const count = computed(() => {
       <RouterLink :to="{ name: kind === 'books' ? 'book-category' : 'photo-category', params: { id: category.id } }" class="book-link">{{ value }}</RouterLink>
     </Editable>
     <p class="card-meta">{{ count }}</p>
-    <Editable v-if="!featured" as="p" kind="multiline" :rows="6" :target="{ ...target, field: 'description' }" label="descrizione della categoria" v-slot="{ value }">{{ value.slice(0, 160) }}</Editable>
+    <Editable v-if="!featured" as="p" kind="multiline" :rows="6" :target="{ ...target, field: 'description' }" label="descrizione della categoria" v-slot="{ value }">{{ plainText(value).slice(0, 160) }}</Editable>
   </article>
 </template>

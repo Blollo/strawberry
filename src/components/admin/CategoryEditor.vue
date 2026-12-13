@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import EditorDialog from './EditorDialog.vue';
+import FormattedTextarea from './FormattedTextarea.vue';
 import ImageUpload from './ImageUpload.vue';
 import ImagePlacement from '../images/ImagePlacement.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
@@ -30,7 +31,7 @@ function remove() {
 <template>
   <EditorDialog v-if="edit" :title="edit.id ? 'Modifica categoria' : 'Nuova categoria'" @close="closeCategoryEditor" @submit="saveCategory">
     <label>Titolo<input v-model="edit.title" maxlength="255" required></label>
-    <label>Descrizione<textarea v-model="edit.description" rows="3"/></label>
+    <FormattedTextarea v-model="edit.description" label="Descrizione" rows="3" />
     <label class="checkbox"><input v-model="edit.visible" type="checkbox">Visibile sul sito</label>
 
     <h3 class="editor-divider">Copertina</h3>

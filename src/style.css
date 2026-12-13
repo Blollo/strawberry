@@ -204,6 +204,14 @@ button:active:not(:disabled) { background: var(--accent-pressed); }
 .admin-actions button { min-width: 48px; padding-inline: 16px; }
 .admin-hint { padding: 16px 20px; margin-block: 0 32px; background: var(--surface); border-left: 2px solid var(--accent); color: var(--muted); font: 15px/1.65 var(--ui); }
 .pre-line { white-space: pre-line; }
+.scene-break { display: inline-block; width: 100%; text-align: center; color: var(--muted); }
+.scene-break::before { content: "*\2003*\2003*"; }
+.formatted-field { display: grid; gap: 8px; min-width: 0; }
+.formatted-field-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.formatted-toolbar { display: flex; gap: 2px; }
+.formatted-toolbar .icon-button { border-radius: 4px; }
+.formatted-toolbar .icon-button[aria-pressed="true"] { background: var(--surface); }
+.formatted-preview { min-height: calc(var(--rows) * 1.6em + 30px); max-height: 60dvh; overflow-y: auto; padding: 14px 16px; border: 1px dashed #a9a294; border-radius: 4px; background: #fffdfa; font-size: 18px; }
 .can-edit { position: relative; }
 .can-edit:hover, .can-edit:has(> .edit-button:focus-visible) { outline: 1px dashed var(--accent); outline-offset: 6px; }
 .editable-placeholder { color: var(--muted); font-style: italic; }

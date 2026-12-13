@@ -1,5 +1,6 @@
 <script setup>
 import EditorDialog from './EditorDialog.vue';
+import FormattedTextarea from './FormattedTextarea.vue';
 import ImageUpload from './ImageUpload.vue';
 import ImagePlacement from '../images/ImagePlacement.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
@@ -16,7 +17,7 @@ function remove() {
 <template>
   <EditorDialog v-if="edit" :title="edit.id ? 'Modifica categoria libri' : 'Nuova categoria libri'" @close="closeBookCategoryEditor" @submit="saveBookCategory">
     <label>Titolo<input v-model="edit.title" maxlength="255" required></label>
-    <label>Descrizione<textarea v-model="edit.description" rows="3" /></label>
+    <FormattedTextarea v-model="edit.description" label="Descrizione" rows="3" />
     <label class="checkbox"><input v-model="edit.visible" type="checkbox">Visibile sul sito</label>
     <p class="field-hint">Una categoria nascosta nasconde anche i suoi libri. Assegna i libri a questa categoria dal loro editor.</p>
     <h3 class="editor-divider">Copertina</h3>

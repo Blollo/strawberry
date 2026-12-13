@@ -1,6 +1,7 @@
 <script setup>
 import { Plus } from '@lucide/vue';
 import EditorDialog from './EditorDialog.vue';
+import FormattedTextarea from './FormattedTextarea.vue';
 import ImageUpload from './ImageUpload.vue';
 import ImagePlacement from '../images/ImagePlacement.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
@@ -29,7 +30,7 @@ function remove() {
           </select>
         </label>
         <p v-if="!bookCategories.length" id="book-category-hint" class="field-hint">Puoi creare le categorie dalla pagina Libri.</p>
-        <label>Descrizione / sinossi<textarea v-model="edit.description" rows="5" /></label>
+        <FormattedTextarea v-model="edit.description" label="Descrizione / sinossi" rows="5" />
         <div class="editor-visibility">
           <label class="checkbox"><input v-model="edit.visible" type="checkbox" aria-describedby="book-visibility-hint">Visibile sul sito</label>
           <p id="book-visibility-hint" class="field-hint">Il salvataggio aggiorna subito il sito per i libri visibili.</p>
@@ -51,7 +52,7 @@ function remove() {
       <fieldset v-for="(chapter, i) in edit.chapters" :key="i">
         <legend>Capitolo {{ i + 1 }}</legend>
         <label>Titolo<input v-model="chapter.title" required></label>
-        <label>Testo<textarea v-model="chapter.text" rows="10" required /></label>
+        <FormattedTextarea v-model="chapter.text" label="Testo" rows="10" required />
         <button type="button" class="secondary" :disabled="i === 0" @click="move(i, -1)">Sposta su</button>
         <button type="button" class="secondary" :disabled="i === edit.chapters.length - 1" @click="move(i, 1)">Sposta giù</button>
         <button type="button" class="secondary" @click="edit.chapters.splice(i, 1)">Rimuovi capitolo</button>

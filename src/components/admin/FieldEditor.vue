@@ -1,5 +1,6 @@
 <script setup>
 import EditorDialog from './EditorDialog.vue';
+import FormattedTextarea from './FormattedTextarea.vue';
 import ImageUpload from './ImageUpload.vue';
 import ImagePlacement from '../images/ImagePlacement.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
@@ -18,7 +19,7 @@ const { field, busy, saveField, closeField, uploadFieldImage } = usePortfolio();
       <ImagePlacement v-if="field.value" v-model:fit="field.fit" v-model:focus="field.focus" :src="field.value" :ratio="field.ratio" />
       <button v-if="field.value && !field.required" type="button" class="secondary" @click="field.value = ''">Rimuovi immagine</button>
     </template>
-    <label v-else-if="field.kind === 'multiline'">Testo<textarea v-model="field.value" :rows="field.rows" :required="field.required" autofocus/></label>
+    <FormattedTextarea v-else-if="field.kind === 'multiline'" v-model="field.value" label="Testo" :rows="field.rows" :required="field.required" autofocus />
     <label v-else>Testo<input v-model="field.value" maxlength="255" :required="field.required" autofocus></label>
     <template #actions>
       <button type="button" class="secondary" @click="closeField">Annulla</button>

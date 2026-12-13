@@ -1,5 +1,6 @@
 <script setup>
 import Editable from '../admin/Editable.vue';
+import { plainText } from '../../content/formatText.js';
 import FramedImage from '../images/FramedImage.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
 
@@ -22,6 +23,6 @@ const { auth } = usePortfolio();
     <Editable :as="featured ? 'h3' : 'h2'" :target="{ book: book.id, field: 'title' }" label="titolo del libro" required v-slot="{ value }">
       <RouterLink :to="{ name: 'book', params: { id: book.id } }" class="book-link">{{ value }}</RouterLink>
     </Editable>
-    <Editable v-if="!featured" as="p" kind="multiline" :rows="10" :target="{ book: book.id, field: 'description' }" label="descrizione del libro" v-slot="{ value }">{{ value.slice(0, 160) }}</Editable>
+    <Editable v-if="!featured" as="p" kind="multiline" :rows="10" :target="{ book: book.id, field: 'description' }" label="descrizione del libro" v-slot="{ value }">{{ plainText(value).slice(0, 160) }}</Editable>
   </article>
 </template>

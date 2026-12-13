@@ -2,12 +2,14 @@
 import { Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
+import { formatText } from '../../content/formatText.js';
 
 /**
  * Renders a text or image from the site content. For an authenticated admin it
  * adds an edit button, shown on hover or keyboard focus, that opens FieldEditor.
  * Text renders the stored value (or `fallback` when empty) unless the default
- * slot, which receives `value`, overrides it; images always render the slot.
+ * slot, which receives `value`, overrides it; multiline text is rendered with
+ * the bold/italic/scene-break syntax of formatText. Images always render the slot.
  */
 const props = defineProps({
   target: { type: Object, required: true },
@@ -36,7 +38,8 @@ function open(event) {
 <template>
   <component :is="as" :class="{ 'can-edit': auth, editable: true }">
     <slot :value="value">
-      <template v-if="value">{{ value }}</template>
+      <span v-if="kind === 'multiline' && (value || fallback)" v-html="formatText(value || fallback)" />
+      <template v-else-if="value">{{ value }}</template>
       <template v-else-if="fallback">{{ fallback }}</template>
       <span v-else-if="auth" class="editable-placeholder">Aggiungi {{ label }}…</span>
     </slot>
