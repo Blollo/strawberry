@@ -144,7 +144,10 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
   position: absolute;
   inset: 0;
 }
-.hero-background .framed {
+.hero-background .framed-wrap {
+  height: 100%;
+}
+.hero-background :deep(.framed) {
   width: 100%;
   height: 100%;
   padding: 0;

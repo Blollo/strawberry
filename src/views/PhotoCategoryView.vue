@@ -122,8 +122,7 @@ function close() {
   padding: 0;
   min-width: 0;
 }
-.photo-grid .framed--contain,
-.photo-grid .framed--scale-down {
+.photo-grid :deep(:is(.framed--contain, .framed--scale-down)) {
   padding: 12px;
 }
 .photo-tile {
@@ -140,10 +139,10 @@ function close() {
 .photo-tile:active:not(:disabled) {
   background: none;
 }
-.photo-tile .framed {
+.photo-tile :deep(img.framed) {
   transition: opacity 0.18s ease;
 }
-.photo-tile:hover .framed {
+.photo-tile:hover :deep(img.framed) {
   opacity: 0.85;
 }
 

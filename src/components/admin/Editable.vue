@@ -37,7 +37,8 @@ const skeletonLines = computed(
 
 function open(event) {
   const { label, kind, required, rows, ratio } = props;
-  const image = kind === 'image' && event.currentTarget.parentElement.querySelector(':scope > img.framed');
+  const image =
+    kind === 'image' && event.currentTarget.parentElement.querySelector(':scope > .framed-wrap > img.framed');
   const bounds = image ? image.getBoundingClientRect() : null;
   const frameRatio = bounds?.width && bounds.height ? `${bounds.width} / ${bounds.height}` : ratio;
   openField(props.target, { label, kind, required, rows, ratio: frameRatio });

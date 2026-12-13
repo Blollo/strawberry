@@ -276,8 +276,7 @@ function endDrag(event) {
   width: min(160px, 100%);
   margin: 0;
 }
-.placement-preview .framed--contain,
-.placement-preview .framed--scale-down {
+.placement-preview :deep(:is(.framed--contain, .framed--scale-down)) {
   padding: 12px;
 }
 .placement-preview figcaption {
