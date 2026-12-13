@@ -27,8 +27,9 @@ $reject = false;
 function send_email(array $config, string $to, string $subject, string $body, ?string $replyTo = null): void
 {
     global $sent, $reject;
-    if ($reject)
+    if ($reject) {
         throw new RuntimeException('Simulated transport rejection');
+    }
     $sent[] = compact('to', 'subject', 'body', 'replyTo');
 }
 
@@ -61,8 +62,9 @@ function invoke(string $handler, array $input): EmailResponse
 
 function check(bool $ok, string $message): void
 {
-    if (!$ok)
+    if (!$ok) {
         throw new RuntimeException($message);
+    }
 }
 
 check(

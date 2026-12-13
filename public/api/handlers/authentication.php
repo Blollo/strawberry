@@ -8,8 +8,9 @@ function handle_login(PDO $db, array $c, $input): never
     $q = $db->prepare('SELECT * FROM users WHERE email=?');
     $q->execute([$input['email'] ?? '']);
     $u = $q->fetch();
-    if (!$u || !password_verify($input['password'] ?? '', $u['password_hash']))
+    if (!$u || !password_verify($input['password'] ?? '', $u['password_hash'])) {
         fail('Credenziali non valide.', 401);
+    }
     session_regenerate_id(true);
     $_SESSION['user'] = $u['id'];
     $_SESSION['last_activity'] = time();
@@ -44,8 +45,9 @@ function handle_reset(PDO $db, array $c, $input): never
 {
     rate($db, 'reset', 10);
     $password = $input['password'] ?? '';
-    if (strlen($password) < 12)
+    if (strlen($password) < 12) {
         fail('Usa almeno 12 caratteri.');
+    }
     $db->beginTransaction();
     $q = $db->prepare('SELECT * FROM password_resets WHERE token_hash=? AND expires_at>NOW() FOR UPDATE');
     $q->execute([hash('sha256', $input['token'] ?? '')]);

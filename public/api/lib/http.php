@@ -21,7 +21,8 @@ function rate(PDO $db, string $kind, int $limit): void
         'SELECT COUNT(*) FROM attempts WHERE ip=? AND kind=? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
     );
     $q->execute([$ip, $kind]);
-    if ($q->fetchColumn() >= $limit)
+    if ($q->fetchColumn() >= $limit) {
         fail('Troppi tentativi. Riprova più tardi.', 429);
+    }
     $db->prepare('INSERT INTO attempts(ip,kind) VALUES (?,?)')->execute([$ip, $kind]);
 }

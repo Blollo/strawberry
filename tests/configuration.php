@@ -6,8 +6,9 @@ require __DIR__ . '/../public/api/lib/configuration.php';
 
 function check(bool $condition, string $message): void
 {
-    if (!$condition)
+    if (!$condition) {
         throw new RuntimeException($message);
+    }
 }
 
 function rejects(string $path, string $message): void
@@ -41,15 +42,16 @@ try {
 } finally {
     unlink($temp);
     putenv($previous === false ? 'APP_CONFIG_FILE' : 'APP_CONFIG_FILE=' . $previous);
-    if ($documentRoot !== null)
+    if ($documentRoot !== null) {
         $_SERVER['DOCUMENT_ROOT'] = $documentRoot;
+    }
 }
 
 // Isolated hosting tree: exercise automatic fallback without touching real secrets.
 $root = sys_get_temp_dir() . '/shared-config-' . bin2hex(random_bytes(6));
-mkdir($root . '/public/api/lib', 0700, true);
-mkdir($root . '/public/config', 0700, true);
-mkdir($root . '/config', 0700, true);
+mkdir($root . '/public/api/lib', 0o700, true);
+mkdir($root . '/public/config', 0o700, true);
+mkdir($root . '/config', 0o700, true);
 $loader = file_get_contents(__DIR__ . '/../public/api/lib/configuration.php');
 $loader = str_replace(
     'declare(strict_types=1);',
@@ -63,8 +65,9 @@ try {
     $_SERVER['DOCUMENT_ROOT'] = $root . '/public';
     file_put_contents($root . '/public/config/config.php', '<?php return ["test" => "shared"];');
     foreach ([null, 'Require all granted'] as $rule) {
-        if ($rule !== null)
+        if ($rule !== null) {
             file_put_contents($root . '/public/config/.htaccess', $rule);
+        }
         $rejected = false;
         try {
             HostingFixture\load_private_config();
@@ -95,15 +98,17 @@ try {
         RecursiveIteratorIterator::CHILD_FIRST
     );
     foreach ($files as $file) {
-        if ($file->isDir())
+        if ($file->isDir()) {
             rmdir($file->getPathname());
-        else
+        } else {
             unlink($file->getPathname());
+        }
     }
     rmdir($root);
     putenv($previous === false ? 'APP_CONFIG_FILE' : 'APP_CONFIG_FILE=' . $previous);
-    if ($documentRoot !== null)
+    if ($documentRoot !== null) {
         $_SERVER['DOCUMENT_ROOT'] = $documentRoot;
-    else
+    } else {
         unset($_SERVER['DOCUMENT_ROOT']);
+    }
 }

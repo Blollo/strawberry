@@ -34,11 +34,13 @@ const PLACEHOLDER_MAX_CHARS = 4096;
 function image_input(array $in, string $key, string $defaultFit, string $error = 'Immagine non valida.'): array
 {
     $url = $in[$key] ?? '';
-    if (!is_string($url) || $url !== '' && !preg_match(UPLOAD_URL, $url))
+    if (!is_string($url) || $url !== '' && !preg_match(UPLOAD_URL, $url)) {
         fail($error);
+    }
     $fit = $in[$key . '_fit'] ?? $defaultFit;
-    if (!in_array($fit, IMAGE_FITS, true))
+    if (!in_array($fit, IMAGE_FITS, true)) {
         $fit = $defaultFit;
+    }
     $focus = $in[$key . '_focus'] ?? '';
     if (
         !is_string($focus)
@@ -63,17 +65,21 @@ function placeholder_path(string $url): string
  */
 function placeholder_info($data): ?array
 {
-    if (!is_string($data) || strlen($data) > PLACEHOLDER_MAX_CHARS)
+    if (!is_string($data) || strlen($data) > PLACEHOLDER_MAX_CHARS) {
         return null;
-    if (!preg_match('~^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$~', $data, $m))
+    }
+    if (!preg_match('~^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$~', $data, $m)) {
         return null;
+    }
     $bytes = base64_decode($m[2], true);
     $size = $bytes === false ? false : @getimagesizefromstring($bytes);
-    if (!$size || ($size['mime'] ?? '') !== $m[1])
+    if (!$size || ($size['mime'] ?? '') !== $m[1]) {
         return null;
+    }
     [$width, $height] = $size;
-    if ($width < 1 || $height < 1 || $width > PLACEHOLDER_MAX_EDGE || $height > PLACEHOLDER_MAX_EDGE)
+    if ($width < 1 || $height < 1 || $width > PLACEHOLDER_MAX_EDGE || $height > PLACEHOLDER_MAX_EDGE) {
         return null;
+    }
     return ['data' => $data, 'width' => $width, 'height' => $height];
 }
 
@@ -81,8 +87,9 @@ function placeholder_info($data): ?array
 function store_placeholder(string $url, $data): ?array
 {
     $info = placeholder_info($data);
-    if (!$info || !preg_match(UPLOAD_URL, $url))
+    if (!$info || !preg_match(UPLOAD_URL, $url)) {
         return null;
+    }
     return @file_put_contents(placeholder_path($url), $info['data']) === false ? null : $info;
 }
 
@@ -91,15 +98,17 @@ function image_placeholders(array $urls): array
 {
     $placeholders = [];
     foreach (array_unique(array_filter($urls, 'is_string')) as $url) {
-        if (isset(SITE_IMAGE_PLACEHOLDERS[$url]))
+        if (isset(SITE_IMAGE_PLACEHOLDERS[$url])) {
             $data = SITE_IMAGE_PLACEHOLDERS[$url];
-        elseif (preg_match(UPLOAD_URL, $url) && is_file(placeholder_path($url)))
+        } elseif (preg_match(UPLOAD_URL, $url) && is_file(placeholder_path($url))) {
             $data = file_get_contents(placeholder_path($url));
-        else
+        } else {
             continue;
+        }
         $info = placeholder_info($data);
-        if ($info)
+        if ($info) {
             $placeholders[$url] = $info;
+        }
     }
     return $placeholders;
 }
@@ -110,13 +119,15 @@ function referenced_uploads(PDO $db): array
     $used = $db->query('SELECT cover FROM books')->fetchAll(PDO::FETCH_COLUMN);
     foreach ($db->query('SELECT cover, photos FROM photo_categories')->fetchAll() as $row) {
         $used[] = $row['cover'];
-        foreach (json_decode((string) $row['photos'], true) ?: [] as $photo)
+        foreach (json_decode((string) $row['photos'], true) ?: [] as $photo) {
             $used[] = $photo['image'] ?? '';
+        }
     }
     $used = array_merge($used, $db->query('SELECT cover FROM book_categories')->fetchAll(PDO::FETCH_COLUMN));
     $settings = json_decode((string) $db->query('SELECT data FROM settings WHERE id=1')->fetchColumn(), true);
-    foreach (SITE_IMAGE_DEFAULTS as $key => $_)
+    foreach (SITE_IMAGE_DEFAULTS as $key => $_) {
         $used[] = $settings[$key] ?? '';
+    }
     return array_flip(array_filter($used, 'is_string'));
 }
 
@@ -124,13 +135,15 @@ function referenced_uploads(PDO $db): array
 function delete_unreferenced_uploads(PDO $db, array $urls): void
 {
     $urls = array_filter(array_unique($urls), fn($u) => is_string($u) && preg_match(UPLOAD_URL, $u));
-    if (!$urls)
+    if (!$urls) {
         return;
+    }
     $used = referenced_uploads($db);
     $dir = dirname(__DIR__, 2) . '/uploads/';
     foreach ($urls as $url) {
-        if (isset($used[$url]))
+        if (isset($used[$url])) {
             continue;
+        }
         @unlink($dir . basename($url));
         @unlink(placeholder_path($url));
     }

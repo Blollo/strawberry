@@ -5,10 +5,12 @@ declare(strict_types=1);
 // Write errors to app-logs/ outside the web root, or else to the web-denied app-logs/ inside it (like config/).
 // PHP keeps its default log if neither is writable.
 foreach ([dirname(__DIR__, 2) . '/app-logs', dirname(__DIR__) . '/app-logs'] as $logDir) {
-    if (is_dir($logDir) && is_writable($logDir)) {
-        ini_set('error_log', $logDir . '/php-error.log');
-        break;
+    if (!(is_dir($logDir) && is_writable($logDir))) {
+        continue;
     }
+
+    ini_set('error_log', $logDir . '/php-error.log');
+    break;
 }
 
 require __DIR__ . '/lib/http.php';
@@ -53,8 +55,9 @@ try {
     if (isset($_SESSION['user']) && (time() - ($_SESSION['last_activity'] ?? 0)) > 3600) {
         unset($_SESSION['user']);
     }
-    if (isset($_SESSION['user']))
+    if (isset($_SESSION['user'])) {
         $_SESSION['last_activity'] = time();
+    }
     if ($method === 'GET' && $action === 'session') {
         respond([
             'authenticated' => isset($_SESSION['user']),
@@ -76,13 +79,16 @@ try {
     if ($method === 'POST' && isset($publicActions[$action])) {
         $publicActions[$action]($db, $c, $input);
     }
-    if ($method === 'GET' && $action === 'content')
+    if ($method === 'GET' && $action === 'content') {
         handle_content($db, $c, $input);
+    }
 
-    if (!isset($_SESSION['user']))
+    if (!isset($_SESSION['user'])) {
         fail('Accesso richiesto.', 401);
-    if ($method !== 'POST')
+    }
+    if ($method !== 'POST') {
         fail('Metodo non consentito.', 405);
+    }
 
     $privateActions = [
         'logout' => 'handle_logout',
@@ -99,8 +105,9 @@ try {
         'category-delete' => 'handle_category_delete',
         'category-order' => 'handle_category_order'
     ];
-    if (isset($privateActions[$action]))
+    if (isset($privateActions[$action])) {
         $privateActions[$action]($db, $c, $input);
+    }
     fail('Operazione non trovata.', 404);
 } catch (Throwable $e) {
     error_log($e->getMessage());

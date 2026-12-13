@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli')
+if (PHP_SAPI !== 'cli') {
     exit();
+}
 require __DIR__ . '/../public/api/lib/configuration.php';
 $config = load_private_config();
 $email = $argv[1] ?? '';

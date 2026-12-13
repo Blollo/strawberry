@@ -28,8 +28,9 @@ function handle_content(PDO $db, array $c, $input): never
     $bookCategories = $db->query(
         'SELECT * FROM book_categories' . (isset($_SESSION['user']) ? '' : ' WHERE visible=1') . ' ORDER BY sort, id'
     )->fetchAll();
-    foreach ($bookCategories as &$category)
+    foreach ($bookCategories as &$category) {
         $category['visible'] = (bool) $category['visible'];
+    }
     unset($category);
     $settings = json_decode($db->query('SELECT data FROM settings WHERE id=1')->fetchColumn(), true);
     // Only images of what this visitor receives, so hidden content stays hidden.
@@ -38,10 +39,12 @@ function handle_content(PDO $db, array $c, $input): never
         array_column($categories, 'cover'),
         array_column($bookCategories, 'cover')
     );
-    foreach ($categories as $category)
+    foreach ($categories as $category) {
         $images = array_merge($images, array_column($category['photos'], 'image'));
-    foreach (SITE_IMAGE_DEFAULTS as $key => $default)
+    }
+    foreach (SITE_IMAGE_DEFAULTS as $key => $default) {
         $images[] = $settings[$key] ?? $default;
+    }
     respond([
         'bookCategories' => $bookCategories,
         'books' => $rows,
@@ -54,24 +57,29 @@ function handle_content(PDO $db, array $c, $input): never
 function handle_save(PDO $db, array $c, $input): never
 {
     $title = trim($input['title'] ?? '');
-    if (!$title || mb_strlen($title) > 255)
+    if (!$title || mb_strlen($title) > 255) {
         fail('Titolo obbligatorio (massimo 255 caratteri).');
+    }
     [$cover, $coverFit, $coverFocus] = image_input($input, 'cover', 'contain', 'Copertina non valida.');
     $chapters = $input['chapters'] ?? [];
-    if (!is_array($chapters) || count($chapters) > 500)
+    if (!is_array($chapters) || count($chapters) > 500) {
         fail('Capitoli non validi.');
+    }
     foreach ($chapters as $chapter) {
-        if (!is_string($chapter['title'] ?? null) || !is_string($chapter['text'] ?? null))
+        if (!is_string($chapter['title'] ?? null) || !is_string($chapter['text'] ?? null)) {
             fail('Capitolo non valido.');
+        }
     }
     $categoryId = $input['category_id'] ?? null;
     if ($categoryId !== null) {
-        if (filter_var($categoryId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)
+        if (filter_var($categoryId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
             fail('Categoria non valida.');
+        }
         $q = $db->prepare('SELECT id FROM book_categories WHERE id=?');
         $q->execute([$categoryId]);
-        if (!$q->fetchColumn())
+        if (!$q->fetchColumn()) {
             fail('Categoria non trovata.');
+        }
     }
     $values = [
         $categoryId,
@@ -89,8 +97,9 @@ function handle_save(PDO $db, array $c, $input): never
         $q = $db->prepare('SELECT cover, category_id, sort FROM books WHERE id=?');
         $q->execute([$id]);
         $existing = $q->fetch();
-        if (!$existing)
+        if (!$existing) {
             fail('Libro non trovato.', 404);
+        }
         $previous[] = $existing['cover'];
         // Text/image edits keep the position; moving category appends at its end.
         $values[] = (string) $existing['category_id'] === (string) $categoryId
@@ -124,18 +133,22 @@ function handle_book_order(PDO $db, array $c, $input): never
     $categoryId = $input['category_id'] ?? null;
     if ($categoryId !== null && filter_var($categoryId, FILTER_VALIDATE_INT, ['options' => [
         'min_range' => 1
-    ]]) === false)
+    ]]) === false) {
         fail('Categoria non valida.');
+    }
     $ids = $input['ids'] ?? null;
-    if (!is_array($ids) || !array_is_list($ids) || !$ids)
+    if (!is_array($ids) || !array_is_list($ids) || !$ids) {
         fail('Ordine non valido.');
+    }
     foreach ($ids as $id) {
-        if (filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)
+        if (filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
             fail('Ordine non valido.');
+        }
     }
     $ids = array_map('intval', $ids);
-    if (count(array_unique($ids)) !== count($ids))
+    if (count(array_unique($ids)) !== count($ids)) {
         fail('Ordine non valido.');
+    }
     $db->beginTransaction();
     $q = $db->prepare('SELECT id FROM books WHERE category_id <=> ? ORDER BY sort, id FOR UPDATE');
     $q->execute([$categoryId]);
@@ -148,8 +161,9 @@ function handle_book_order(PDO $db, array $c, $input): never
         fail('La categoria è cambiata. Ricarica la pagina e riprova.', 409);
     }
     $q = $db->prepare('UPDATE books SET sort=? WHERE id=? AND category_id <=> ?');
-    foreach ($ids as $position => $id)
+    foreach ($ids as $position => $id) {
         $q->execute([$position + 1, $id, $categoryId]);
+    }
     $db->commit();
     respond(['ok' => true]);
 }
@@ -192,15 +206,18 @@ function handle_settings(PDO $db, array $c, $input): never
 {
     $changes = [];
     foreach (SITE_TEXT_KEYS as $key) {
-        if (!array_key_exists($key, $input))
+        if (!array_key_exists($key, $input)) {
             continue;
-        if (!is_string($input[$key]))
+        }
+        if (!is_string($input[$key])) {
             fail('Testo non valido.');
+        }
         $changes[$key] = mb_substr($input[$key], 0, 20000);
     }
     foreach (SITE_IMAGE_DEFAULTS as $key => $default) {
-        if (!array_key_exists($key, $input))
+        if (!array_key_exists($key, $input)) {
             continue;
+        }
         // The bundled default can also be saved with custom placement.
         $usesDefault = $input[$key] === $default;
         $image = $usesDefault ? array_replace($input, [$key => '']) : $input;
@@ -210,8 +227,9 @@ function handle_settings(PDO $db, array $c, $input): never
 
     $db->beginTransaction();
     $data = json_decode((string) $db->query('SELECT data FROM settings WHERE id=1 FOR UPDATE')->fetchColumn(), true);
-    if (!is_array($data))
+    if (!is_array($data)) {
         $data = [];
+    }
     $previous = array_intersect_key($data, $changes, SITE_IMAGE_DEFAULTS);
     $data = array_replace($data, $changes);
     $db->prepare('UPDATE settings SET data=? WHERE id=1')->execute([json_encode((object) $data)]);

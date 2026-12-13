@@ -8,11 +8,13 @@ function category_uploads(PDO $db, int $id): array
     $q = $db->prepare('SELECT cover, photos FROM photo_categories WHERE id=?');
     $q->execute([$id]);
     $row = $q->fetch();
-    if (!$row)
+    if (!$row) {
         return [];
+    }
     $urls = [$row['cover']];
-    foreach (json_decode((string) $row['photos'], true) ?: [] as $photo)
+    foreach (json_decode((string) $row['photos'], true) ?: [] as $photo) {
         $urls[] = $photo['image'] ?? '';
+    }
     return $urls;
 }
 
@@ -20,22 +22,27 @@ function category_uploads(PDO $db, int $id): array
 function handle_category_save(PDO $db, array $c, $input): never
 {
     $title = trim((string) ($input['title'] ?? ''));
-    if (!$title || mb_strlen($title) > 255)
+    if (!$title || mb_strlen($title) > 255) {
         fail('Titolo obbligatorio (massimo 255 caratteri).');
+    }
     [$cover, $coverFit, $coverFocus] = image_input($input, 'cover', 'cover', 'Copertina non valida.');
     $photos = $input['photos'] ?? [];
-    if (!is_array($photos) || !array_is_list($photos) || count($photos) > 1000)
+    if (!is_array($photos) || !array_is_list($photos) || count($photos) > 1000) {
         fail('Foto non valide.');
+    }
     $clean = [];
     foreach ($photos as $photo) {
-        if (!is_array($photo))
+        if (!is_array($photo)) {
             fail('Foto non valida.');
+        }
         [$image, $fit, $focus] = image_input($photo, 'image', 'cover', 'Foto non valida.');
-        if ($image === '')
+        if ($image === '') {
             fail('Foto non valida.');
+        }
         $caption = $photo['caption'] ?? '';
-        if (!is_string($caption))
+        if (!is_string($caption)) {
             fail('Didascalia non valida.');
+        }
         $clean[] = [
             'image' => $image,
             'image_fit' => $fit,
@@ -85,12 +92,14 @@ function handle_category_delete(PDO $db, array $c, $input): never
 function handle_category_order(PDO $db, array $c, $input): never
 {
     $ids = $input['ids'] ?? null;
-    if (!is_array($ids) || count($ids) > 1000)
+    if (!is_array($ids) || count($ids) > 1000) {
         fail('Ordine non valido.');
+    }
     $db->beginTransaction();
     $q = $db->prepare('UPDATE photo_categories SET sort=? WHERE id=?');
-    foreach (array_values($ids) as $position => $id)
+    foreach (array_values($ids) as $position => $id) {
         $q->execute([$position + 1, (int) $id]);
+    }
     $db->commit();
     respond(['ok' => true]);
 }

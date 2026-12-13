@@ -9,7 +9,11 @@ function load_private_config(): array
     $privatePath = dirname(__DIR__, 3) . '/config/config.php';
     $sharedPath = $webRoot . '/config/config.php';
     $override = getenv('APP_CONFIG_FILE');
-    $path = $override !== false && $override !== '' ? $override : (is_file($privatePath) ? $privatePath : $sharedPath);
+    if ($override !== false && $override !== '') {
+        $path = $override;
+    } else {
+        $path = is_file($privatePath) ? $privatePath : $sharedPath;
+    }
     if (!str_starts_with($path, '/')) {
         throw new RuntimeException('APP_CONFIG_FILE must be an absolute path.');
     }

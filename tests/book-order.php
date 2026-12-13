@@ -36,22 +36,24 @@ $db->exec(
     'CREATE TABLE book_categories (id INTEGER PRIMARY KEY); INSERT INTO book_categories VALUES (1), (2);
 CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER, title TEXT, description TEXT, cover TEXT, cover_fit TEXT, cover_focus TEXT, visible INTEGER, chapters TEXT, sort INTEGER NOT NULL DEFAULT 0);'
 );
-function callHandler(string $handler, array $input, int $expected = 0): void
+function call_handler(string $handler, array $input, int $expected = 0): void
 {
     global $db;
     try {
         $handler($db, [], $input);
     } catch (Response $r) {
-        if ($r->getCode() !== $expected)
+        if ($r->getCode() !== $expected) {
             throw new RuntimeException($r->getMessage());
+        }
         return;
     }
 }
 
 function check(bool $value, string $message): void
 {
-    if (!$value)
+    if (!$value) {
         throw new RuntimeException($message);
+    }
 }
 
 function ids(?int $category): array
@@ -64,7 +66,7 @@ function ids(?int $category): array
 
 function save(string $title, ?int $category, ?int $id = null): void
 {
-    callHandler('handle_save', ['title' => $title, 'category_id' => $category, 'id' => $id, 'chapters' => []]);
+    call_handler('handle_save', ['title' => $title, 'category_id' => $category, 'id' => $id, 'chapters' => []]);
 }
 
 save('First', 1);
@@ -72,7 +74,7 @@ save('Second', 1);
 save('Other category', 2);
 save('Unassigned', null);
 check(ids(1) === [1, 2], 'New books must append');
-callHandler('handle_book_order', ['category_id' => 1, 'ids' => [2, 1]]);
+call_handler('handle_book_order', ['category_id' => 1, 'ids' => [2, 1]]);
 check(ids(1) === [2, 1] && ids(2) === [3], 'Category order must stay isolated');
 save('Third', 1);
 check(ids(1) === [2, 1, 5], 'New book must follow manually ordered books');
@@ -80,12 +82,12 @@ save('Edited first', 1, 1);
 check(ids(1) === [2, 1, 5], 'Editing must preserve position');
 save('Moved first', 2, 1);
 check(ids(2) === [3, 1], 'Moving category must append');
-callHandler('handle_book_order', ['category_id' => 1, 'ids' => [2, 2]], 400);
-callHandler('handle_book_order', ['category_id' => 1, 'ids' => [2, 3]], 409);
-callHandler('handle_book_order', ['category_id' => 1, 'ids' => [2]], 409);
+call_handler('handle_book_order', ['category_id' => 1, 'ids' => [2, 2]], 400);
+call_handler('handle_book_order', ['category_id' => 1, 'ids' => [2, 3]], 409);
+call_handler('handle_book_order', ['category_id' => 1, 'ids' => [2]], 409);
 check(ids(1) === [2, 5] && ids(2) === [3, 1], 'Invalid orders must not change books');
 save('Another unassigned', null);
-callHandler('handle_book_order', ['category_id' => null, 'ids' => [6, 4]]);
+call_handler('handle_book_order', ['category_id' => null, 'ids' => [6, 4]]);
 save('Last unassigned', null);
 check(ids(null) === [6, 4, 7], 'Unassigned books must also support ordering and append');
 echo "PASS: append, reorder, edit, category moves, unassigned books, invalid/stale order rejection.\n";

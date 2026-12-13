@@ -19,8 +19,9 @@ function send_email(array $config, string $to, string $subject, string $body, ?s
 {
     $from = mail_address($config['mail_from'] ?? '');
     $to = mail_address($to);
-    if ($replyTo !== null)
+    if ($replyTo !== null) {
         mail_address($replyTo);
+    }
     $headers = [
         'From' => $from,
         'Date' => date(DATE_RFC2822),
@@ -29,8 +30,9 @@ function send_email(array $config, string $to, string $subject, string $body, ?s
         'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => 'base64'
     ];
-    if ($replyTo !== null)
+    if ($replyTo !== null) {
         $headers['Reply-To'] = $replyTo;
+    }
     $subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     $body = chunk_split(base64_encode($body), 76, "\r\n");
     // Older configs must explicitly opt in to local mail; never silently use it.
@@ -45,10 +47,12 @@ function send_email(array $config, string $to, string $subject, string $body, ?s
         }
         return;
     }
-    if ($transport !== 'smtp')
+    if ($transport !== 'smtp') {
         throw new RuntimeException('Unknown mail transport.');
-    if (!extension_loaded('curl'))
+    }
+    if (!extension_loaded('curl')) {
         throw new RuntimeException('SMTP requires the PHP curl extension.');
+    }
     $smtp = $config['smtp'] ?? [];
     $host = $smtp['host'] ?? '';
     $port = (int) ($smtp['port'] ?? 465);
@@ -64,19 +68,22 @@ function send_email(array $config, string $to, string $subject, string $body, ?s
         throw new RuntimeException('SMTP requires host, port, ssl/tls security, username and password.');
     }
     $scheme = $security === 'ssl' ? 'smtps' : 'smtp';
-    if (!in_array($scheme, curl_version()['protocols'], true))
+    if (!in_array($scheme, curl_version()['protocols'], true)) {
         throw new RuntimeException('PHP curl lacks SMTP support.');
+    }
     $headers = ['To' => $to, 'Subject' => $subject] + $headers;
     $message = '';
-    foreach ($headers as $name => $value)
-        $message .= "$name: $value\r\n";
+    foreach ($headers as $name => $value) {
+        $message .= "{$name}: {$value}\r\n";
+    }
     $message .= "\r\n" . $body;
     $stream = fopen('php://temp', 'w+');
-    if ($stream === false)
+    if ($stream === false) {
         throw new RuntimeException('Cannot prepare email.');
+    }
     fwrite($stream, $message);
     rewind($stream);
-    $curl = curl_init("$scheme://$host:$port");
+    $curl = curl_init("{$scheme}://{$host}:{$port}");
     try {
         curl_setopt_array($curl, [
             CURLOPT_USERNAME => $smtp['username'],

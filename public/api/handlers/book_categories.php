@@ -5,8 +5,9 @@ declare(strict_types=1);
 function handle_book_category_save(PDO $db, array $c, $input): never
 {
     $title = trim((string) ($input['title'] ?? ''));
-    if (!$title || mb_strlen($title) > 255)
+    if (!$title || mb_strlen($title) > 255) {
         fail('Titolo obbligatorio (massimo 255 caratteri).');
+    }
     [$cover, $fit, $focus] = image_input($input, 'cover', 'cover', 'Copertina non valida.');
     $values = [
         $title,
@@ -22,8 +23,9 @@ function handle_book_category_save(PDO $db, array $c, $input): never
         $q = $db->prepare('SELECT cover FROM book_categories WHERE id=?');
         $q->execute([$id]);
         $old = $q->fetchColumn();
-        if ($old === false)
+        if ($old === false) {
             fail('Categoria non trovata.', 404);
+        }
         $previous[] = $old;
         $values[] = $id;
         $db->prepare(
@@ -55,12 +57,14 @@ function handle_book_category_delete(PDO $db, array $c, $input): never
 function handle_book_category_order(PDO $db, array $c, $input): never
 {
     $ids = $input['ids'] ?? null;
-    if (!is_array($ids) || count($ids) > 1000)
+    if (!is_array($ids) || count($ids) > 1000) {
         fail('Ordine non valido.');
+    }
     $db->beginTransaction();
     $q = $db->prepare('UPDATE book_categories SET sort=? WHERE id=?');
-    foreach (array_values($ids) as $position => $id)
+    foreach (array_values($ids) as $position => $id) {
         $q->execute([$position + 1, (int) $id]);
+    }
     $db->commit();
     respond(['ok' => true]);
 }

@@ -8,8 +8,9 @@ function rejects(callable $run, string $expected): void
     try {
         $run();
     } catch (RuntimeException $e) {
-        if (str_contains($e->getMessage(), $expected))
+        if (str_contains($e->getMessage(), $expected)) {
             return;
+        }
         throw $e;
     }
     throw new RuntimeException('Expected rejection: ' . $expected);
