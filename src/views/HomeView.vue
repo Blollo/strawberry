@@ -5,10 +5,11 @@ import CategoryCard from '../components/photos/CategoryCard.vue';
 import Editable from '../components/admin/Editable.vue';
 import EntityRail from '../components/EntityRail.vue';
 import FramedImage from '../components/images/FramedImage.vue';
+import SkeletonCard from '../components/loading/SkeletonCard.vue';
 
 import { CENTER, usePortfolio } from '../composables/usePortfolio.js';
 
-const { publicBookCategories, publicCategories, readField } = usePortfolio();
+const { publicBookCategories, publicCategories, readField, loaded } = usePortfolio();
 </script>
 
 <template>
@@ -35,9 +36,10 @@ const { publicBookCategories, publicCategories, readField } = usePortfolio();
         </div>
       </div>
       <EntityRail label="Categorie di libri">
+        <template v-if="!loaded"><SkeletonCard v-for="n in 3" :key="n" featured /></template>
         <CategoryCard v-for="category in publicBookCategories" :key="category.id" :category="category" kind="books" featured />
       </EntityRail>
-      <Editable v-if="!publicBookCategories.length" as="p" class="empty" :target="{ setting: 'homeBooksEmpty' }" label="messaggio senza categorie di libri" />
+      <Editable v-if="loaded && !publicBookCategories.length" as="p" class="empty" :target="{ setting: 'homeBooksEmpty' }" label="messaggio senza categorie di libri" />
     </section>
     <section>
       <div class="section-heading">
@@ -48,9 +50,10 @@ const { publicBookCategories, publicCategories, readField } = usePortfolio();
         </div>
       </div>
       <EntityRail label="Categorie di foto">
+        <template v-if="!loaded"><SkeletonCard v-for="n in 3" :key="n" featured /></template>
         <CategoryCard v-for="category in publicCategories" :key="category.id" :category="category" featured />
       </EntityRail>
-      <Editable v-if="!publicCategories.length" as="p" class="empty" :target="{ setting: 'homePhotosEmpty' }" label="messaggio senza foto" />
+      <Editable v-if="loaded && !publicCategories.length" as="p" class="empty" :target="{ setting: 'homePhotosEmpty' }" label="messaggio senza foto" />
     </section>
     <section class="about">
       <Editable as="h2" :target="{ setting: 'homeAboutTitle' }" label="titolo sezione chi sono" required />

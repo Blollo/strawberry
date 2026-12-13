@@ -4,9 +4,11 @@ import CreateActions from '../components/admin/CreateActions.vue';
 import BookCard from '../components/books/BookCard.vue';
 import Editable from '../components/admin/Editable.vue';
 import NotFoundView from './NotFoundView.vue';
+import SkeletonCard from '../components/loading/SkeletonCard.vue';
+import SkeletonText from '../components/loading/SkeletonText.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { selectedBookCategory: category, booksInCategory, auth, editBookCategory } = usePortfolio();
+const { selectedBookCategory: category, booksInCategory, auth, editBookCategory, loaded } = usePortfolio();
 </script>
 
 <template>
@@ -24,6 +26,11 @@ const { selectedBookCategory: category, booksInCategory, auth, editBookCategory 
       <BookCard v-for="book in booksInCategory(category.id)" :key="book.id" :book="book" />
     </div>
     <p v-else class="empty">Nessun libro in questa categoria.</p>
+  </section>
+  <section v-else-if="!loaded" aria-hidden="true">
+    <RouterLink :to="{ name: 'books' }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Libri</RouterLink>
+    <h1><SkeletonText /></h1>
+    <div class="books"><SkeletonCard v-for="n in 3" :key="n" featured /></div>
   </section>
   <NotFoundView v-else />
 </template>

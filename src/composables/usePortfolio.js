@@ -1,6 +1,7 @@
 import { computed, inject, onMounted, provide, ref, watch } from 'vue';
 import { createApi } from '../services/api.js';
 import { compressImage, MAX_UPLOAD_BYTES } from '../services/compressImage.js';
+import { canMakePlaceholders, makePlaceholder } from '../services/placeholder.js';
 import { useRoute, useRouter } from 'vue-router';
 import { siteImageDefaults, siteTextDefaults } from '../content/siteTexts.js';
 
@@ -26,6 +27,10 @@ export function providePortfolio() {
   /** Photo categories, each with its ordered `photos` list. */
   const categories = ref([]);
   const settings = ref({});
+  /** False until the first content arrives: pages show skeletons instead of defaults until then. */
+  const loaded = ref(false);
+  /** Blurred stand-ins shown while images load: { [url]: { data, width, height } }. */
+  const placeholders = ref({});
   const auth = ref(false);
   const csrf = ref('');
   const error = ref('');
@@ -92,15 +97,61 @@ export function providePortfolio() {
     bookCategories.value = result.bookCategories ?? [];
     categories.value = result.categories ?? [];
     settings.value = result.settings;
+    placeholders.value = result.placeholders ?? {};
+    if (auth.value) backfillPlaceholders();
   }
 
-  onMounted(() => run(async () => {
-    const session = await api('session');
-    csrf.value = session.csrf;
-    auth.value = session.authenticated;
-    if (session.uploadLimit > 0) uploadLimit.value = Math.min(session.uploadLimit, MAX_UPLOAD_BYTES);
-    await refresh();
-  }));
+  const placeholderFor = src => placeholders.value[src];
+
+  function contentImages() {
+    return [
+      ...books.value.map(book => book.cover),
+      ...bookCategories.value.map(category => category.cover),
+      ...categories.value.flatMap(category => [category.cover, ...(category.photos ?? []).map(photo => photo.image)]),
+      ...Object.keys(siteImageDefaults).map(key => settings.value?.[key]),
+    ];
+  }
+
+  /**
+   * Uploads made before placeholders existed have none: while an admin browses, make them
+   * one at a time from the image itself. Best effort; each image is tried once per visit.
+   */
+  const backfillTried = new Set();
+  let backfilling = false;
+  async function backfillPlaceholders() {
+    if (backfilling || !canMakePlaceholders()) return;
+    backfilling = true;
+    try {
+      let url;
+      while (auth.value && (url = contentImages().find(image => typeof image === 'string'
+        && image.startsWith('/uploads/') && !placeholders.value[image] && !backfillTried.has(image)))) {
+        backfillTried.add(url);
+        try {
+          const response = await fetch(url);
+          const placeholder = response.ok ? await makePlaceholder(await response.blob()) : '';
+          if (!placeholder) continue;
+          const result = await api('placeholder', { url, placeholder });
+          placeholders.value = { ...placeholders.value, [url]: result.placeholder };
+        } catch {
+          // The image keeps its loading shimmer instead.
+        }
+      }
+    } finally {
+      backfilling = false;
+    }
+  }
+
+  onMounted(async () => {
+    await run(async () => {
+      const session = await api('session');
+      csrf.value = session.csrf;
+      auth.value = session.authenticated;
+      if (session.uploadLimit > 0) uploadLimit.value = Math.min(session.uploadLimit, MAX_UPLOAD_BYTES);
+      await refresh();
+    });
+    // On failure the error shows and pages fall back to their default texts.
+    loaded.value = true;
+  });
 
   function sendContact() {
     return run(async () => {
@@ -150,11 +201,19 @@ export function providePortfolio() {
     edit.value = null;
   }
 
-  /** Uploads one image, first compressing or converting it to what the server accepts. */
+  /**
+   * Uploads one image, first compressing or converting it to what the server accepts,
+   * together with its placeholder.
+   */
   async function uploadImage(file) {
     const form = new FormData();
-    form.append('cover', await compressImage(file, { maxBytes: uploadLimit.value }));
-    return (await api('upload', form)).url;
+    const image = await compressImage(file, { maxBytes: uploadLimit.value });
+    form.append('cover', image);
+    const placeholder = await makePlaceholder(image);
+    if (placeholder) form.append('placeholder', placeholder);
+    const result = await api('upload', form);
+    if (result.placeholder) placeholders.value = { ...placeholders.value, [result.url]: result.placeholder };
+    return result.url;
   }
 
   /** Uploads into draft[key]; a new image starts centred but keeps the chosen fit. */
@@ -425,7 +484,7 @@ export function providePortfolio() {
     bookCategories, bookCategoryEdit, publicBookCategories, selectedBookCategory, booksInCategory, uncategorizedBooks,
     newBookCategory, editBookCategory, closeBookCategoryEditor, uploadBookCategoryCover,
     saveBookCategory, deleteBookCategory, moveBookCategory,
-    books, categories, settings, auth, uploadLimit, error, notice, noticeType, busy, edit, categoryEdit, field, email, password,
+    books, categories, settings, loaded, placeholderFor, auth, uploadLimit, error, notice, noticeType, busy, edit, categoryEdit, field, email, password,
     message, website, publicBooks, selected, chapterIndex, publicCategories, selectedCategory, sendContact,
     api, run, login, logout, newBook, editBook, closeEditor, upload,
     adminBooksInCategory, moveBook, move, saveBook, deleteBook, readField, openField, closeField, uploadFieldImage, saveField,

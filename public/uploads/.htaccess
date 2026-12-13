@@ -1,4 +1,4 @@
 Options -Indexes
-<FilesMatch "\.(php|phtml|phar|cgi|pl|html|svg)$">
+<FilesMatch "\.(php|phtml|phar|cgi|pl|html|svg|placeholder)$">
 Require all denied
 </FilesMatch>

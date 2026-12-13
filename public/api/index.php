@@ -73,6 +73,7 @@ try {
     $privateActions = [
         'logout' => 'handle_logout',
         'upload' => 'handle_upload',
+        'placeholder' => 'handle_placeholder',
         'save' => 'handle_save',
         'book-order' => 'handle_book_order',
         'delete' => 'handle_delete',

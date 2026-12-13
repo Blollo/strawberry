@@ -3,6 +3,7 @@ import { Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
 import { formatText } from '../../content/formatText.js';
+import SkeletonText from '../loading/SkeletonText.vue';
 
 /**
  * Renders a text or image from the site content. For an authenticated admin it
@@ -10,6 +11,8 @@ import { formatText } from '../../content/formatText.js';
  * Text renders the stored value (or `fallback` when empty) unless the default
  * slot, which receives `value`, overrides it; multiline text is rendered with
  * the bold/italic/scene-break syntax of formatText. Images always render the slot.
+ * Until the site content has loaded it shows a shimmering skeleton instead, so the
+ * default copy never flashes before the saved one.
  */
 const props = defineProps({
   target: { type: Object, required: true },
@@ -23,8 +26,10 @@ const props = defineProps({
   ratio: { type: String, default: '4 / 5' },
 });
 
-const { auth, readField, openField } = usePortfolio();
+const { auth, loaded, readField, openField } = usePortfolio();
 const value = computed(() => readField(props.target));
+/** Skeleton lines for a multiline text: roughly half its editor rows, 2 to 6. */
+const skeletonLines = computed(() => props.kind === 'multiline' ? Math.max(2, Math.min(6, Math.ceil(props.rows / 2))) : 1);
 
 function open(event) {
   const { label, kind, required, rows, ratio } = props;
@@ -36,7 +41,11 @@ function open(event) {
 </script>
 
 <template>
-  <component :is="as" :class="{ 'can-edit': auth, editable: true }">
+  <component :is="as" v-if="!loaded" class="editable">
+    <span v-if="kind === 'image'" class="skeleton skeleton-image" :style="{ '--ratio': ratio }" aria-hidden="true" />
+    <SkeletonText v-else :lines="skeletonLines" />
+  </component>
+  <component :is="as" v-else :class="{ 'can-edit': auth, editable: true }">
     <slot :value="value">
       <span v-if="kind === 'multiline' && (value || fallback)" v-html="formatText(value || fallback)" />
       <template v-else-if="value">{{ value }}</template>

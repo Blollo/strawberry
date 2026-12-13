@@ -4,12 +4,13 @@ import CreateActions from '../components/admin/CreateActions.vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import NotFoundView from './NotFoundView.vue';
+import SkeletonText from '../components/loading/SkeletonText.vue';
 import Editable from '../components/admin/Editable.vue';
 import FramedImage from '../components/images/FramedImage.vue';
 import Lightbox from '../components/photos/Lightbox.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { selectedCategory: category, auth, editCategory } = usePortfolio();
+const { selectedCategory: category, auth, editCategory, loaded } = usePortfolio();
 const route = useRoute();
 const router = useRouter();
 
@@ -61,6 +62,13 @@ function close() {
     </ul>
     <p v-else class="empty">Nessuna foto in questa categoria.</p>
     <Lightbox :photos="category.photos" :index="open" :title="category.title" @close="close" @go="go" />
+  </section>
+  <section v-else-if="!loaded" aria-hidden="true">
+    <RouterLink :to="{ name: 'photos' }"><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Foto</RouterLink>
+    <h1><SkeletonText /></h1>
+    <ul class="photo-grid">
+      <li v-for="n in 6" :key="n"><span class="skeleton skeleton-image" style="--ratio: 1 / 1" /></li>
+    </ul>
   </section>
   <NotFoundView v-else />
 </template>

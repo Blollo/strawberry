@@ -2,10 +2,11 @@
 import CreateActions from '../components/admin/CreateActions.vue';
 import CategoryCard from '../components/photos/CategoryCard.vue';
 import Editable from '../components/admin/Editable.vue';
+import SkeletonCard from '../components/loading/SkeletonCard.vue';
 
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { publicCategories } = usePortfolio();
+const { publicCategories, loaded } = usePortfolio();
 </script>
 
 <template>
@@ -15,8 +16,9 @@ const { publicCategories } = usePortfolio();
       <CreateActions kind="photos" />
     </div>
     <div class="books">
+      <template v-if="!loaded"><SkeletonCard v-for="n in 3" :key="n" /></template>
       <CategoryCard v-for="category in publicCategories" :key="category.id" :category="category" />
     </div>
-    <Editable v-if="!publicCategories.length" as="p" :target="{ setting: 'photosEmpty' }" label="messaggio senza foto" />
+    <Editable v-if="loaded && !publicCategories.length" as="p" :target="{ setting: 'photosEmpty' }" label="messaggio senza foto" />
   </section>
 </template>

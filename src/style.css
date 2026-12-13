@@ -24,6 +24,8 @@
   --page-width: 1240px;
   --page-gutter: clamp(24px, 5vw, 64px);
   --compact-header-content-height: 63px;
+  --skeleton-base: #e7e3da;
+  --skeleton-shine: #f6f4ef;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 128px; }
@@ -114,6 +116,24 @@ p { margin: 0 0 24px; }
 /* FramedImage: a fixed-ratio frame; the image's object-fit/position come from the admin's choice. */
 .framed, .blank-cover { display: block; width: 100%; aspect-ratio: var(--ratio, 4 / 5); background: var(--surface); }
 .framed--contain, .framed--scale-down, .blank-cover { padding: 28px; }
+/* Loading: a blurred placeholder placed like the image, or a shimmer when there is none. */
+.framed--placeholder { background-origin: content-box; background-repeat: no-repeat; }
+.framed--loading:not(.framed--placeholder), .skeleton {
+  background: linear-gradient(100deg, var(--skeleton-base) 40%, var(--skeleton-shine) 50%, var(--skeleton-base) 60%) var(--skeleton-base);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.skeleton { display: block; border-radius: 4px; }
+.skeleton-image { width: 100%; aspect-ratio: var(--ratio, 4 / 5); border-radius: 0; }
+.skeleton-text { display: block; }
+/* One bar per line of text, as tall as the font and centred in the line height. */
+.skeleton-line { height: .7em; margin-block: calc((1lh - .7em) / 2); }
+/* A single line has its own width, so it shows even where the text would size its box. */
+.skeleton-text:has(> :only-child) { width: 9em; max-width: 100%; }
+.skeleton-line:last-child:not(:only-child) { width: 60%; }
+.hero { --skeleton-base: #ffffff12; --skeleton-shine: #ffffff26; }
+.hero-background > .skeleton-image { height: 100%; aspect-ratio: auto; }
 .blank-cover { display: flex; align-items: center; justify-content: center; text-align: center; font-size: clamp(24px, 3vw, 32px); line-height: 1.3; overflow-wrap: anywhere; color: var(--accent); }
 .book h2 { font-size: 28px; margin: 24px 0 12px; }
 .book p { color: var(--muted); font-size: 16px; }
@@ -433,6 +453,7 @@ fieldset button { margin: 4px 4px 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  .skeleton, .framed--loading { animation: none; }
 }
 
 /* Creation controls share the existing page headings and wrap on narrow screens. */

@@ -8,7 +8,7 @@ import CategoryEditor from './components/admin/CategoryEditor.vue';
 import FieldEditor from './components/admin/FieldEditor.vue';
 import { providePortfolio } from './composables/usePortfolio.js';
 
-const { edit, categoryEdit, bookCategoryEdit, field } = providePortfolio();
+const { edit, categoryEdit, bookCategoryEdit, field, loaded } = providePortfolio();
 
 function focusMain() {
   document.getElementById('main-content')?.focus();
@@ -18,7 +18,7 @@ function focusMain() {
 <template>
   <a class="skip-link" href="#main-content" @click.prevent="focusMain">Vai al contenuto</a>
   <SiteHeader />
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" :aria-busy="loaded ? null : 'true'">
     <PortfolioAlert v-if="!edit && !categoryEdit && !bookCategoryEdit && !field" class="page-alert" />
     <RouterView />
   </main>

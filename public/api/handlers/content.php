@@ -16,7 +16,15 @@ function handle_content(PDO $db,  array $c,  $input): never {
     $bookCategories = $db->query('SELECT * FROM book_categories' . (isset($_SESSION['user']) ? '' : ' WHERE visible=1') . ' ORDER BY sort, id')->fetchAll();
     foreach ($bookCategories as &$category) $category['visible'] = (bool)$category['visible'];
     unset($category);
-    respond(['bookCategories' => $bookCategories, 'books' => $rows, 'categories' => $categories, 'settings' => json_decode($db->query('SELECT data FROM settings WHERE id=1')->fetchColumn(), true)]);
+    $settings = json_decode($db->query('SELECT data FROM settings WHERE id=1')->fetchColumn(), true);
+    // Only images of what this visitor receives, so hidden content stays hidden.
+    $images = array_merge(array_column($rows, 'cover'), array_column($categories, 'cover'), array_column($bookCategories, 'cover'));
+    foreach ($categories as $category) $images = array_merge($images, array_column($category['photos'], 'image'));
+    foreach (SITE_IMAGE_DEFAULTS as $key => $default) $images[] = $settings[$key] ?? $default;
+    respond([
+        'bookCategories' => $bookCategories, 'books' => $rows, 'categories' => $categories, 'settings' => $settings,
+        'placeholders' => (object)image_placeholders($images),
+    ]);
 }
 
 function handle_save(PDO $db,  array $c,  $input): never {

@@ -2,11 +2,12 @@
 import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
 import NotFoundView from './NotFoundView.vue';
+import SkeletonText from '../components/loading/SkeletonText.vue';
 import Editable from '../components/admin/Editable.vue';
 import FramedImage from '../components/images/FramedImage.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { selected, auth, publicBookCategories } = usePortfolio();
+const { selected, auth, publicBookCategories, loaded } = usePortfolio();
 const category = computed(() => publicBookCategories.value.find(category => String(category.id) === String(selected.value?.category_id)));
 </script>
 
@@ -27,6 +28,14 @@ const category = computed(() => publicBookCategories.value.find(category => Stri
           <RouterLink :to="{ name: 'read', params: { id: selected.id, chapter: i } }">{{chapter.title}}</RouterLink>
         </li>
       </ol>
+    </div>
+  </section>
+  <section v-else-if="!loaded" class="detail" aria-hidden="true">
+    <div class="detail-cover"><span class="skeleton skeleton-image" /></div>
+    <div>
+      <p><SkeletonText /></p>
+      <h1><SkeletonText /></h1>
+      <p class="prose"><SkeletonText :lines="5" /></p>
     </div>
   </section>
   <NotFoundView v-else />

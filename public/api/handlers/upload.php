@@ -47,5 +47,18 @@ function handle_upload(PDO $db,  array $c,  $input): never {
     if (!$ext || !getimagesize($f['tmp_name']))fail('Formato immagine non valido: usa JPG, PNG o WebP.');
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
     if (!move_uploaded_file($f['tmp_name'], dirname(__DIR__,  2) . '/uploads/' . $name))fail('Caricamento non riuscito.', 500);
-    respond(['url' => '/uploads/' . $name]);
+    $url = '/uploads/' . $name;
+    // The browser sends a tiny copy to show, blurred, while the image loads. It is optional.
+    respond(['url' => $url, 'placeholder' => store_placeholder($url, $_POST['placeholder'] ?? null)]);
+}
+
+/** Adds the missing placeholder of an upload made before placeholders existed. */
+function handle_placeholder(PDO $db, array $c, $input): never {
+    $url = $input['url'] ?? '';
+    if (!is_string($url) || !preg_match(UPLOAD_URL, $url) || !is_file(dirname(__DIR__, 2) . $url)) fail('Immagine non trovata.', 404);
+    $placeholder = is_file(placeholder_path($url))
+        ? image_placeholders([$url])[$url] ?? null
+        : store_placeholder($url, $input['placeholder'] ?? null);
+    if (!$placeholder) fail('Anteprima non valida.');
+    respond(['placeholder' => $placeholder]);
 }
