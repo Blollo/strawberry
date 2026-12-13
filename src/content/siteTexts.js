@@ -9,6 +9,7 @@ export const siteTextDefaults = {
   homeBooksTitle: 'Libri',
   homeBooksEmpty: 'Le prossime storie troveranno spazio qui.',
   homeAboutTitle: 'Chi sono',
+  homeAbout: 'Uno spazio per le storie, le idee e il piacere di scrivere.',
   biography: '',
   booksTitle: 'Libri',
   booksEmpty: 'Nessun libro pubblicato.',

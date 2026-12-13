@@ -81,7 +81,7 @@ p { margin: 0 0 24px; }
 .hero h1 { font-size: clamp(64px, 8.3vw, 108px); max-width: 720px; margin: 0; letter-spacing: -.055em; line-height: 1.04; }
 .hero-note { padding-bottom: 4px; font-size: 22px; }
 .hero-note p { margin-block: 24px 16px; line-height: 1.55; }
-.hero-note a, .section-heading > a, .section-heading-actions > a, .about > a { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; font: 14px/1.5 var(--ui); color: var(--accent); }
+.hero-note a, .section-heading > a, .section-heading-actions > a, .about-links > a { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; font: 14px/1.5 var(--ui); color: var(--accent); }
 .hero-note a, .hero .rule { color: inherit; border-color: currentColor; }
 .hero-note a { text-decoration: underline; }
 .rule { display: block; width: 40px; border-top: 1px solid var(--accent); }
@@ -121,6 +121,7 @@ p { margin: 0 0 24px; }
 .empty { padding: 40px 32px; color: var(--muted); background: var(--surface); margin: 0; border-left: 2px solid var(--line); }
 .about { display: grid; grid-template-columns: 1fr 2fr auto; gap: 40px; border-top: 1px solid var(--line); align-items: baseline; }
 .about p { max-width: 52ch; color: var(--muted); margin: 0; }
+.about-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .reading { max-width: 720px; margin-inline: auto; min-height: 60vh; }
 .reading > p:not(.prose) { color: var(--muted); }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; }
@@ -366,7 +367,7 @@ fieldset button { margin: 4px 4px 4px 0; }
   .books--rail .book { flex-basis: calc((100% - 32px) / 2); }
   .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .about { grid-template-columns: 1fr 2fr; gap: 24px; }
-  .about > a { grid-column: 2; }
+  .about-links { grid-column: 2; }
   .detail { gap: 32px; }
 }
 @media (max-width: 600px) {
@@ -404,7 +405,7 @@ fieldset button { margin: 4px 4px 4px 0; }
   .empty { padding: 24px; }
   .about, .detail { grid-template-columns: 1fr; gap: 24px; }
   .about h2 { margin: 0; }
-  .about > a { grid-column: auto; }
+  .about-links { grid-column: auto; }
   .about-page:has(> .about-portrait) { grid-template: "title" "portrait" "bio" / minmax(0, 1fr); }
   .detail-cover { width: 100%; max-width: 320px; margin-inline: auto; }
   footer { flex-wrap: wrap; gap: 8px 24px; padding-block: 24px; }

@@ -105,7 +105,7 @@ function handle_delete(PDO $db,  array $c,  $input): never {
 
 // Keep in sync with src/content/siteTexts.js.
 const SITE_TEXT_KEYS = [
-    'intro', 'heroNote', 'homeBooksTitle', 'homeBooksEmpty', 'homeAboutTitle', 'biography',
+    'intro', 'heroNote', 'homeBooksTitle', 'homeBooksEmpty', 'homeAboutTitle', 'homeAbout', 'biography',
     'booksTitle', 'booksEmpty', 'aboutTitle', 'bookReadTitle', 'contactTitle', 'contactIntro', 'email',
     'homePhotosTitle', 'homePhotosEmpty', 'photosTitle', 'photosEmpty',
 ];

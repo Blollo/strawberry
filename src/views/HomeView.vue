@@ -54,8 +54,11 @@ const { publicBookCategories, publicCategories, readField } = usePortfolio();
     </section>
     <section class="about">
       <Editable as="h2" :target="{ setting: 'homeAboutTitle' }" label="titolo sezione chi sono" required />
-      <Editable as="p" kind="multiline" :rows="10" :target="{ setting: 'biography' }" label="biografia" fallback="Uno spazio per le storie, le idee e il piacere di scrivere." />
-      <RouterLink :to="{ name: 'contact' }">Scrivimi <ArrowUpRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /></RouterLink>
+      <Editable as="p" class="pre-line" kind="multiline" :rows="4" :target="{ setting: 'homeAbout' }" label="presentazione in homepage" />
+      <div class="about-links">
+        <RouterLink :to="{ name: 'about' }">Leggi di più <ArrowUpRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /></RouterLink>
+        <RouterLink :to="{ name: 'contact' }">Scrivimi <ArrowUpRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /></RouterLink>
+      </div>
     </section>
   </div>
 </template>
