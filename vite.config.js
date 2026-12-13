@@ -32,11 +32,12 @@ export default defineConfig(({ mode }) => {
     },
     lint: {
       plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'vue'],
+      options: { denyWarnings: true },
       ignorePatterns: ['.agents/**', '.claude/**'],
     },
     staged: {
       '*': 'vp check --fix',
-      '*.php': ['mago fmt', 'mago lint'],
+      '*.php': ['mago fmt', 'mago lint --fix --minimum-fail-level help'],
     },
   };
 });
