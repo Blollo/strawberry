@@ -9,6 +9,10 @@ const {
   adminBooksInCategory, moveBook, bookCategories, newBookCategory, editBookCategory, moveBookCategory,
 } = usePortfolio();
 const bookGroups = computed(() => [...bookCategories.value, { id: null, title: 'Senza categoria' }]);
+const workCount = category => {
+  const total = books.value.filter(book => String(book.category_id) === String(category.id)).length;
+  return total === 1 ? '1 opera' : `${total} opere`;
+};
 </script>
 
 <template>
@@ -42,7 +46,7 @@ const bookGroups = computed(() => [...bookCategories.value, { id: null, title: '
         <div class="admin-row" v-for="(category, i) in bookCategories" :key="category.id">
           <div class="admin-item-info">
             <strong>{{ category.title }}</strong>
-            <span>{{ books.filter(book => String(book.category_id) === String(category.id)).length }} libri · {{ category.visible ? 'Pubblicata' : 'Nascosta' }}</span>
+            <span>{{ workCount(category) }} · {{ category.visible ? 'Pubblicata' : 'Nascosta' }}</span>
           </div>
           <div class="admin-actions">
             <button class="secondary" :disabled="busy || i === 0" :aria-label="'Sposta su ' + category.title" @click="moveBookCategory(i, -1)"><ArrowUp class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /></button>

@@ -30,7 +30,7 @@ const cover = computed(() => {
 const count = computed(() => {
   if (props.kind === 'books') {
     const total = categoryBooks.value.length;
-    return total === 1 ? '1 libro' : `${total} libri`;
+    return total === 1 ? '1 opera' : `${total} opere`;
   }
   const total = props.category.photos?.length ?? 0;
   return total ? `${total} foto` : 'Nessuna foto';
