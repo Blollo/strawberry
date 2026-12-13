@@ -70,3 +70,15 @@ function remove() {
     </template>
   </EditorDialog>
 </template>
+
+<style scoped>
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.cover-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.cover-picker button { width: 100%; min-height: 0; margin: 0; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; overflow: hidden; }
+.cover-picker button:hover:not(:disabled), .cover-picker button[aria-pressed="true"] { background: none; border-color: var(--accent); }
+.cover-picker img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo-row-main { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.photo-row-main label { flex: 1; margin-bottom: 0; }
+.photo-row-thumb { flex: none; width: 88px; height: 88px; object-fit: cover; background: var(--surface); }
+.photo-row .placement { margin-bottom: 16px; }
+</style>

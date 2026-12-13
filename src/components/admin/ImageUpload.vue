@@ -59,3 +59,44 @@ function drop(event) {
     </p>
   </div>
 </template>
+
+<style scoped>
+.image-upload {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px dashed #a9a294;
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.image-upload--dragging { border-color: var(--accent); background: var(--accent-soft); }
+.image-upload-preview { display: block; max-width: 100%; max-height: 140px; object-fit: contain; border-radius: 4px; }
+.image-upload .image-upload-picker {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.image-upload-picker:not(:has(input:disabled)):hover { background: var(--ink); color: var(--paper); }
+.image-upload-picker:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.image-upload-picker:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.image-upload-picker input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; pointer-events: none; }
+.image-upload-hint { display: grid; gap: 4px; margin: 0; color: var(--muted); font: 13px/1.5 var(--ui); }
+@media (hover: none) {
+  .image-upload-drag-hint { display: none; }
+}
+</style>

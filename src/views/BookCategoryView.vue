@@ -34,3 +34,8 @@ const { selectedBookCategory: category, booksInCategory, auth, editBookCategory,
   </section>
   <NotFoundView v-else />
 </template>
+
+<style scoped>
+.category-heading { margin-top: 24px; }
+.category-intro { max-width: 62ch; color: var(--muted); }
+</style>

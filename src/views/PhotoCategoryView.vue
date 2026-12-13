@@ -72,3 +72,22 @@ function close() {
   </section>
   <NotFoundView v-else />
 </template>
+
+<style scoped>
+.category-heading { margin-top: 24px; }
+.category-intro { max-width: 62ch; color: var(--muted); }
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.photo-grid li { padding: 0; min-width: 0; }
+.photo-grid .framed--contain, .photo-grid .framed--scale-down { padding: 12px; }
+.photo-tile { display: block; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: zoom-in; }
+.photo-tile:hover:not(:disabled), .photo-tile:active:not(:disabled) { background: none; }
+.photo-tile .framed { transition: opacity .18s ease; }
+.photo-tile:hover .framed { opacity: .85; }
+
+@media (max-width: 900px) {
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 600px) {
+  .photo-grid { gap: 8px; }
+}
+</style>

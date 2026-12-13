@@ -20,3 +20,28 @@
     </div>
   </footer>
 </template>
+
+<style scoped>
+footer { width: 100%; min-height: 128px; margin-inline: auto; padding-inline: var(--page-gutter); border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--muted); font: 13px/1.5 var(--ui); }
+footer .wordmark { font-family: Georgia, serif; font-size: 24px; color: var(--ink); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
+.footer-socials { display: flex; align-items: center; gap: 8px; }
+.footer-social { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); transition: color .2s ease; }
+.footer-social::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--social-background); opacity: 0; transform: scale(.65); transition: opacity .2s ease, transform .2s ease; }
+.footer-social--facebook { --social-background: #1877f2; }
+.footer-social--instagram { --social-background: radial-gradient(circle at 30% 105%, #fdf497 0%, #fd5949 40%, #d6249f 65%, #285aeb 100%); }
+.footer-social svg { width: 20px; height: 20px; }
+.footer-social:focus-visible { color: #fff; }
+.footer-social:focus-visible::before { opacity: 1; transform: scale(1); }
+@media (hover: hover) {
+  .footer-social:hover { color: #fff; }
+  .footer-social:hover::before { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 600px) {
+  footer { flex-wrap: wrap; gap: 8px 24px; padding-block: 24px; }
+  footer .wordmark { width: 100%; }
+  .footer-actions { margin-left: auto; gap: 8px 16px; }
+}
+</style>

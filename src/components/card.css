@@ -1,0 +1,15 @@
+/* Shared by BookCard, CategoryCard and SkeletonCard, each through
+   <style scoped src="…/card.css">, so it applies only within those cards. */
+.book { min-width: 0; position: relative; }
+/* Visitors click anywhere: the title link stretches over the card. */
+.book--linked .book-link::after { content: ''; position: absolute; inset: 0; }
+.book--linked:hover .book-link { color: var(--accent); }
+.book--linked:hover .book-link, .book-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
+.book h2 { font-size: 28px; margin: 24px 0 12px; }
+.book p { color: var(--muted); font-size: 16px; }
+.book .card-meta { font: 13px/1.5 var(--ui); margin: -4px 0 12px; }
+
+@media (max-width: 600px) {
+  .book .framed, .book .blank-cover { max-height: 440px; }
+  .book .framed--contain, .book .framed--scale-down { padding: 32px; }
+}

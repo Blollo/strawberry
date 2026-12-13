@@ -40,3 +40,12 @@ watch([message, type, busy, hovered, focused], ([text, variant, pending, pointer
     </button>
   </div>
 </template>
+
+<style scoped>
+/* Each feedback variant pairs readable text with a tinted surface. */
+.alert { --alert-color: var(--info); --alert-surface: var(--info-surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; color: var(--alert-color); background: var(--alert-surface); border-inline-start: 3px solid var(--alert-color); border-radius: 4px; font: 15px/1.5 var(--ui); overflow-wrap: anywhere; }
+.alert--success { --alert-color: var(--success); --alert-surface: var(--success-surface); }
+.alert--error { --alert-color: var(--error); --alert-surface: var(--error-surface); }
+.alert--warning { --alert-color: var(--warning); --alert-surface: var(--warning-surface); }
+.alert--info { --alert-color: var(--info); --alert-surface: var(--info-surface); }
+</style>

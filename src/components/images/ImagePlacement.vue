@@ -142,3 +142,43 @@ function endDrag(event) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.placement { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: #fffdfa; font: 14px/1.5 var(--ui); }
+.placement p { margin: 0; }
+.placement-title { font-weight: 600; }
+.placement-fits { display: flex; flex-wrap: wrap; gap: 8px; }
+.placement .placement-fit { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 14px; border: 1px solid #a9a294; border-radius: 999px; cursor: pointer; }
+.placement-fit:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.placement-fit:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.placement-fit input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); }
+.placement-hint { color: var(--muted); }
+.placement-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.placement-picker { flex: 1 1 220px; min-width: 0; }
+.placement-photo { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: 4px; user-select: none; }
+.placement-photo img { display: block; max-width: 100%; max-height: 320px; }
+.placement-crop {
+  position: absolute;
+  border: 2px solid white;
+  box-shadow: 0 0 0 100vmax #0009, inset 0 0 0 1px #0008;
+}
+.placement-crop--movable { cursor: grab; touch-action: none; }
+.placement-crop--dragging { cursor: grabbing; }
+.placement-crop--movable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#ffffff70, #ffffff70) 33.333% 0 / 1px 100%,
+    linear-gradient(#ffffff70, #ffffff70) 66.667% 0 / 1px 100%,
+    linear-gradient(#ffffff70, #ffffff70) 0 33.333% / 100% 1px,
+    linear-gradient(#ffffff70, #ffffff70) 0 66.667% / 100% 1px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.placement .placement-adjust { gap: 0; max-width: 320px; margin-top: 8px; }
+.placement-adjust input { min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); cursor: pointer; }
+.placement-preview { width: min(160px, 100%); margin: 0; }
+.placement-preview .framed--contain, .placement-preview .framed--scale-down { padding: 12px; }
+.placement-preview figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+</style>

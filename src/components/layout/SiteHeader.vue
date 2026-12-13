@@ -38,3 +38,42 @@ onUnmounted(() => window.removeEventListener('scroll', updateScrollState));
     </div>
   </header>
 </template>
+
+<style scoped>
+header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--paper); transition: background-color .24s ease, box-shadow .24s ease; }
+.header-content { min-height: 111px; display: flex; align-items: center; justify-content: space-between; gap: 32px; transition: min-height .24s ease, padding .24s ease, gap .24s ease; }
+header.header--compact { background: #f8f6f1f2; box-shadow: 0 4px 20px #302e280a; }
+.header--compact .header-content { min-height: var(--compact-header-content-height); }
+header .wordmark { transition: font-size .24s ease; }
+header.header--compact .wordmark { font-size: 22px; }
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  header.header--compact { background: #f8f6f1c7; -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+}
+nav { display: flex; align-items: center; gap: 24px; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 24px; }
+nav .nav-account { gap: 8px; flex-shrink: 0; justify-content: center; padding: 10px 18px; border-radius: 999px; font-weight: 600; transition: background-color .18s ease, color .18s ease; }
+nav .nav-account:is(:hover, :focus-visible, .active) { background: var(--accent); color: var(--paper); }
+nav .nav-account:active { background: var(--accent-pressed); color: var(--paper); }
+.nav-account svg { flex-shrink: 0; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; font: 14px/1.5 var(--ui); position: relative; }
+nav a:hover { text-decoration: none; }
+nav a.active { color: var(--accent); }
+nav a:not(.nav-account):is(.active, :hover, :focus-visible)::after { content: ''; position: absolute; bottom: 3px; inset-inline: 0; height: 1px; background: currentColor; }
+
+@media (max-width: 900px) {
+  .header-content { gap: 20px; }
+  nav { gap: 16px; }
+  .nav-links { gap: 16px; }
+  nav .nav-account { padding: 12px; min-width: 44px; }
+  .nav-account span { display: none; }
+}
+@media (max-width: 600px) {
+  .header-content { flex-wrap: wrap; gap: 16px; padding-block: 24px 16px; }
+  header .wordmark { font-size: 28px; }
+  .header--compact .header-content { gap: 2px; padding-block: 6px 4px; }
+  nav { display: contents; }
+  .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
+  nav .nav-account { margin-left: auto; padding: 0; border: 0; min-width: 44px; justify-content: center; }
+  nav a { font-size: 14px; padding-inline: 4px; }
+}
+</style>

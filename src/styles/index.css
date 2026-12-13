@@ -1,0 +1,7 @@
+/* Global styles: design tokens, element defaults and the few patterns shared by many
+   components. Component-specific styles live in each component's scoped <style>. */
+@import './tokens.css';
+@import './base.css';
+@import './forms.css';
+@import './layout.css';
+@import './skeleton.css';

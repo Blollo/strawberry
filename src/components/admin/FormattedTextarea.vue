@@ -104,3 +104,12 @@ function shortcut(event) {
     <p class="field-hint">**grassetto** · *corsivo* · *** su una riga per il cambio scena</p>
   </div>
 </template>
+
+<style scoped>
+.formatted-field { display: grid; gap: 8px; min-width: 0; }
+.formatted-field-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.formatted-toolbar { display: flex; gap: 2px; }
+.formatted-toolbar .icon-button { border-radius: 4px; }
+.formatted-toolbar .icon-button[aria-pressed="true"] { background: var(--surface); }
+.formatted-preview { min-height: calc(var(--rows) * 1.6em + 30px); max-height: 60dvh; overflow-y: auto; padding: 14px 16px; border: 1px dashed #a9a294; border-radius: 4px; background: #fffdfa; font-size: 18px; }
+</style>

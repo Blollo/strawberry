@@ -65,3 +65,45 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
     </section>
   </div>
 </template>
+
+<style scoped>
+.hero { position: relative; isolation: isolate; padding: 0; background: #282623; color: var(--paper); --skeleton-base: #ffffff12; --skeleton-shine: #ffffff26; }
+.hero-content { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: 64px; min-height: 390px; padding-block: clamp(64px, 8vw, 112px); }
+.hero .hero-background { position: absolute; inset: 0; }
+.hero-background .framed { width: 100%; height: 100%; padding: 0; background-color: transparent; }
+.hero-background::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, #171612c9, #171612a6); }
+/* The background bleeds to the window edges, so its edit outline goes inside. */
+.hero .hero-background.can-edit { outline-offset: -2px; }
+/* The edit button and the loading skeleton are inside Editable, hence :deep(). */
+.hero-background > :deep(.edit-button) { inset-inline-end: calc(max(0px, (100% - var(--page-width)) / 2) + var(--page-gutter)); }
+.hero:hover .hero-background > :deep(.edit-button) { opacity: 1; }
+.hero-background > :deep(.skeleton-image) { height: 100%; aspect-ratio: auto; }
+.hero-content > h1, .hero-note { position: relative; z-index: 1; }
+.hero a:focus-visible, .hero :deep(.edit-button:focus-visible) { outline-color: var(--paper); }
+.hero :is(h1, p).can-edit { outline-color: currentColor; }
+.hero :deep(.editable-placeholder) { color: inherit; }
+.hero h1 { font-size: clamp(64px, 8.3vw, 108px); max-width: 720px; margin: 0; letter-spacing: -.055em; line-height: 1.04; }
+.hero-note { padding-bottom: 4px; font-size: 22px; }
+.hero-note p { margin-block: 24px 16px; line-height: 1.55; }
+.hero-note a, .about-links > a { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; font: 14px/1.5 var(--ui); color: var(--accent); }
+.hero-note a { color: inherit; text-decoration: underline; }
+.rule { display: block; width: 40px; border-top: 1px solid currentColor; }
+.about { display: grid; grid-template-columns: 1fr 2fr auto; gap: 40px; border-top: 1px solid var(--line); align-items: baseline; }
+.about p { max-width: 52ch; color: var(--muted); margin: 0; }
+.about-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+@media (max-width: 900px) {
+  .hero-content { gap: 32px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .about { grid-template-columns: 1fr 2fr; gap: 24px; }
+  .about-links { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .hero-content { grid-template-columns: 1fr; gap: 32px; min-height: 0; padding-block: 56px 32px; }
+  .hero h1 { font-size: clamp(42px, 12vw, 72px); letter-spacing: -.05em; max-width: 10ch; }
+  .hero-note { font-size: 20px; }
+  .hero-note p { margin-top: 20px; }
+  .about { grid-template-columns: 1fr; gap: 24px; }
+  .about h2 { margin: 0; }
+  .about-links { grid-column: auto; }
+}
+</style>

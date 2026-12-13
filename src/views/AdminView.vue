@@ -109,4 +109,30 @@ const workCount = category => {
   gap: 8px;
   padding-inline: 16px;
 }
+
+.admin-hint { padding: 16px 20px; margin-block: 0 32px; background: var(--surface); border-left: 2px solid var(--accent); color: var(--muted); font: 15px/1.65 var(--ui); }
+.admin-section { padding-block: 32px; }
+.admin-section + .admin-section { margin-top: 16px; border-top: 1px solid var(--line); }
+.admin-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.admin-section-heading h2, .admin-section-heading h3 { margin: 0; }
+.admin-section-heading button { flex-shrink: 0; max-width: 65%; }
+.admin-subheading { margin-top: 40px; }
+.admin-group-title { margin: 24px 0 0; padding: 10px 16px; background: var(--surface); color: var(--muted); font: 600 14px/1.5 var(--ui); overflow-wrap: anywhere; }
+.admin-book-group:empty { display: none; }
+.admin-row { display: flex; align-items: center; gap: 24px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.admin-item-info { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.admin-row strong { font: 600 16px/1.5 var(--ui); overflow-wrap: anywhere; }
+.admin-row span { font: 13px/1.5 var(--ui); color: var(--muted); }
+.admin-actions { display: flex; flex-shrink: 0; gap: 8px; }
+.admin-actions button { min-width: 48px; padding-inline: 16px; }
+
+@media (max-width: 600px) {
+  .admin-section-heading { gap: 12px; }
+  .admin-section-heading button { padding-inline: 12px; }
+  .admin-row { flex-wrap: wrap; gap: 16px; }
+  .admin-item-info { flex-basis: 100%; }
+  .admin-row button { margin-left: auto; }
+  .admin-row .admin-actions { margin-left: auto; }
+  .admin-row .admin-actions button { margin-left: 0; }
+}
 </style>

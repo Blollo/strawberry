@@ -40,3 +40,27 @@ const category = computed(() => publicBookCategories.value.find(category => Stri
   </section>
   <NotFoundView v-else />
 </template>
+
+<style scoped>
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; }
+.detail > div:only-child { grid-column: 1 / -1; max-width: 720px; margin-inline: auto; width: 100%; }
+.detail h1 { margin-top: 24px; }
+@media (width > 600px) {
+  /* The cover stays in view beside a long description, and fits under the compact header. */
+  .detail > .detail-cover {
+    --sticky-image-top: calc(var(--compact-header-content-height) + 1px + 24px);
+    --sticky-image-ratio: 4 / 5;
+    position: sticky;
+    top: var(--sticky-image-top);
+    align-self: start;
+    width: min(100%, calc((100dvh - var(--sticky-image-top) - 24px) * var(--sticky-image-ratio)));
+  }
+}
+@media (max-width: 900px) {
+  .detail { gap: 32px; }
+}
+@media (max-width: 600px) {
+  .detail { grid-template-columns: 1fr; gap: 24px; }
+  .detail-cover { width: 100%; max-width: 320px; margin-inline: auto; }
+}
+</style>

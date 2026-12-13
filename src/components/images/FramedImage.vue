@@ -50,3 +50,20 @@ const style = computed(() => ({
     @load="complete = true" @error="complete = true"
   >
 </template>
+
+<style scoped>
+/* A fixed-ratio frame; the image's object-fit/position come from the admin's choice. */
+.framed { display: block; width: 100%; aspect-ratio: var(--ratio, 4 / 5); background: var(--surface); }
+.framed--contain, .framed--scale-down { padding: 28px; }
+/* Loading: a blurred placeholder placed like the image, or a shimmer when there is none. */
+.framed--placeholder { background-origin: content-box; background-repeat: no-repeat; }
+.framed--loading:not(.framed--placeholder) {
+  background: linear-gradient(100deg, var(--skeleton-base) 40%, var(--skeleton-shine) 50%, var(--skeleton-base) 60%) var(--skeleton-base);
+  background-size: 300% 100%;
+  /* The shimmer keyframes are global, in styles/skeleton.css. */
+  animation: shimmer 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .framed--loading { animation: none; }
+}
+</style>

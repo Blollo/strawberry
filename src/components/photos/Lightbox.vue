@@ -74,3 +74,24 @@ function onTouchEnd(event) {
     </template>
   </dialog>
 </template>
+
+<style scoped>
+.lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 64px 80px 24px; border: 0; background: #161511; color: var(--paper); overscroll-behavior: contain; }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+.lightbox::backdrop { background: #161511; }
+.lightbox-stage { min-height: 0; display: flex; align-items: center; justify-content: center; }
+.lightbox-stage img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.lightbox-caption { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 0; text-align: center; font: 15px/1.5 var(--ui); }
+.lightbox-count { color: #b9b3a6; }
+.lightbox-button { display: inline-flex; align-items: center; justify-content: center; position: absolute; width: 48px; min-height: 48px; padding: 0; border: 1px solid #f8f6f155; border-radius: 50%; background: #16151199; color: var(--paper); font-size: 20px; }
+.lightbox-button:disabled { opacity: .25; }
+.lightbox-close { top: 12px; right: 12px; }
+.lightbox-previous, .lightbox-next { top: 50%; transform: translateY(-50%); }
+.lightbox-previous { left: 16px; }
+.lightbox-next { right: 16px; }
+
+@media (max-width: 600px) {
+  .lightbox { padding: 64px 12px 16px; }
+  .lightbox-previous, .lightbox-next { top: auto; bottom: 12px; transform: none; }
+}
+</style>

@@ -18,3 +18,8 @@ const { email, message, website, busy, sendContact } = usePortfolio();
     </form>
   </section>
 </template>
+
+<style scoped>
+/* A honeypot field, hidden from people but filled in by spam bots. */
+.trap { position: absolute; left: -10000px; }
+</style>

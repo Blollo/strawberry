@@ -54,12 +54,49 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
 
 <style scoped>
 .entity-rail { position: relative; }
+/* Only the horizontal axis scrolls here; vertical gestures continue on the page. */
+.books--rail { overflow-y: hidden; overscroll-behavior-y: auto; scrollbar-width: none; }
+.books--rail::-webkit-scrollbar { display: none; }
+/* Keep the initial content alignment, but let scrolled covers reach either viewport edge.
+   The cards are the parent's slot content, hence :deep(). */
+@media (min-width: 601px) {
+  .books--rail {
+    --rail-bleed: calc((100vw - min(100vw, var(--page-width))) / 2 + var(--page-gutter));
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--rail-bleed));
+    padding-block: 16px;
+    padding-inline: var(--rail-bleed);
+    scroll-padding-inline: var(--rail-bleed);
+    margin-block: -16px;
+  }
+  .books--rail :deep(.book) { flex: 0 0 calc((100% - 80px) / 3); scroll-snap-align: start; }
+}
+@media (max-width: 900px) {
+  .books--rail :deep(.book) { flex-basis: calc((100% - 32px) / 2); }
+}
+@media (max-width: 600px) {
+  /* Books scroll sideways instead of stacking. The rail bleeds to the screen
+     edges (cancelling main's padding) and the next cover peeks in to hint at scrolling. */
+  .books--rail {
+    display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    --bleed: var(--page-gutter);
+    margin-inline: calc(-1 * var(--bleed)); padding: 16px var(--bleed); margin-block: -16px;
+    scroll-padding-inline: var(--bleed);
+  }
+  .books--rail :deep(.book) { flex: 0 0 min(78%, 320px); scroll-snap-align: start; }
+  .books--rail :deep(.book :is(.framed--contain, .framed--scale-down, .blank-cover)) { padding: 24px; }
+}
+
 .rail-navigation { display: none; }
 @media (min-width: 901px) {
   .rail-navigation {
     display: block;
     position: absolute;
-    inset: 0 calc(-1 * ((100vw - min(100vw, 1240px)) / 2 + clamp(24px, 5vw, 64px))) 0 0;
+    inset: 0 calc(-1 * ((100vw - min(100vw, var(--page-width))) / 2 + var(--page-gutter))) 0 0;
     pointer-events: none;
     opacity: 0;
     transition: opacity .18s ease;

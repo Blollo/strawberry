@@ -28,3 +28,11 @@ const { selected, chapterIndex, loaded } = usePortfolio();
   </section>
   <NotFoundView v-else />
 </template>
+
+<style scoped>
+.reader-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 24px; font: 14px/1.5 var(--ui); }
+.reader-nav a { padding-block: 12px; }
+@media (max-width: 900px) {
+  .reader-nav { gap: 16px; }
+}
+</style>

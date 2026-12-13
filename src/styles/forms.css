@@ -1,0 +1,24 @@
+/* Form controls and buttons, used by the public forms and every admin editor. */
+form { display: grid; gap: 24px; margin-top: 32px; }
+label { display: grid; gap: 8px; font: 14px/1.5 var(--ui); min-width: 0; }
+input, textarea, select { width: 100%; min-width: 0; padding: 14px 16px; border: 1px solid #a9a294; border-radius: 4px; background: #fffdfa; color: var(--ink); font: 16px/1.6 var(--ui); transition: border-color .18s ease; }
+input:hover, textarea:hover { border-color: var(--accent); }
+textarea { resize: vertical; }
+button { width: fit-content; min-height: 48px; background: var(--ink); color: var(--paper); padding: 12px 24px; border: 1px solid var(--ink); border-radius: 4px; font: 14px/1.5 var(--ui); cursor: pointer; transition: background .18s ease, color .18s ease; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.secondary { background: transparent; color: var(--ink); border-color: #a9a294; }
+button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: white; }
+button:active:not(:disabled) { background: var(--accent-pressed); }
+.icon-button { display: inline-grid; place-items: center; flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; border-color: transparent; border-radius: 50%; background: transparent; color: inherit; }
+.danger { color: var(--error); border-color: var(--error); background: transparent; }
+.danger:is(:hover, :active):not(:disabled) { background: var(--error); border-color: var(--error); color: white; }
+.field-hint { margin: 0; color: var(--muted); font: 14px/1.5 var(--ui); }
+.checkbox { display: flex; align-items: center; min-height: 44px; gap: 12px; }
+.checkbox input { width: 20px; height: 20px; accent-color: var(--accent); }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 4px; padding: 24px; margin: 0; }
+fieldset label { margin-bottom: 24px; }
+fieldset button { margin: 4px 4px 4px 0; }
+
+@media (max-width: 600px) {
+  fieldset { padding: 16px; }
+}

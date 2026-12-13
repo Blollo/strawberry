@@ -1,0 +1,29 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #302e28;
+  background: #f8f6f1;
+  font-synthesis: none;
+  --paper: #f8f6f1;
+  --surface: #eeebe3;
+  --ink: #302e28;
+  --muted: #6b665b;
+  --accent: #242424;
+  --accent-pressed: #111111;
+  --accent-soft: #e4e4e4;
+  --accent-tap: #24242420;
+  --line: #d7d1c5;
+  --success: #286044;
+  --success-surface: #e9f2eb;
+  --error: #963d32;
+  --error-surface: #faece8;
+  --warning: #795512;
+  --warning-surface: #faf1d9;
+  --info: #345e7a;
+  --info-surface: #eaf1f6;
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --page-width: 1240px;
+  --page-gutter: clamp(24px, 5vw, 64px);
+  --compact-header-content-height: 63px;
+  --skeleton-base: #e7e3da;
+  --skeleton-shine: #f6f4ef;
+}

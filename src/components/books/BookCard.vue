@@ -26,3 +26,5 @@ const { auth } = usePortfolio();
     <Editable v-if="!featured" as="p" kind="multiline" :rows="10" :target="{ book: book.id, field: 'description' }" label="descrizione del libro" v-slot="{ value }">{{ plainText(value).slice(0, 160) }}</Editable>
   </article>
 </template>
+
+<style scoped src="../card.css"></style>

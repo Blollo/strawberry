@@ -28,3 +28,12 @@ function focusMain() {
   <BookCategoryEditor />
   <FieldEditor />
 </template>
+
+<style scoped>
+main { flex: 1; width: min(100%, var(--page-width)); margin-inline: auto; padding-inline: var(--page-gutter); }
+/* The home hero spans the whole window. */
+main:has(> .hero) { width: 100%; padding-inline: 0; }
+.page-alert { position: fixed; z-index: 6; inset-inline-end: clamp(12px, 4vw, 40px); bottom: max(16px, env(safe-area-inset-bottom)); width: min(420px, calc(100% - 24px)); box-shadow: 0 4px 24px #302e2826; }
+.skip-link { position: fixed; top: 8px; left: 16px; padding: 12px 20px; background: var(--ink); color: white; z-index: 20; transform: translateY(-160%); font-family: var(--ui); }
+.skip-link:focus { transform: translateY(0); }
+</style>

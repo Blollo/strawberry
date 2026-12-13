@@ -68,3 +68,17 @@ function remove() {
     </template>
   </EditorDialog>
 </template>
+
+<style scoped>
+.book-editor-overview { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 20px; }
+.editor-group { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: #fffdfa; }
+.editor-group h3 { margin: 0; }
+.editor-visibility { padding-top: 4px; border-top: 1px solid var(--line); }
+.editor-placement summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; font: 600 14px/1.7 var(--ui); }
+.book-editor-chapters legend { padding-inline: 8px; font: 600 14px/1.5 var(--ui); }
+
+@media (max-width: 600px) {
+  .book-editor-overview { grid-template-columns: minmax(0, 1fr); }
+  .editor-group { padding: 16px; }
+}
+</style>

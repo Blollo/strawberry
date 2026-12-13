@@ -16,3 +16,5 @@ defineProps({
     <p v-if="!featured"><SkeletonText :lines="2" /></p>
   </div>
 </template>
+
+<style scoped src="../card.css"></style>

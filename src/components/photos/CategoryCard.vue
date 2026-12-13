@@ -50,3 +50,5 @@ const count = computed(() => {
     <Editable v-if="!featured" as="p" kind="multiline" :rows="6" :target="{ ...target, field: 'description' }" label="descrizione della categoria" v-slot="{ value }">{{ plainText(value).slice(0, 160) }}</Editable>
   </article>
 </template>
+
+<style scoped src="../card.css"></style>

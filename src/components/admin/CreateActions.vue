@@ -34,3 +34,9 @@ async function addPhotos(event) {
     </template>
   </div>
 </template>
+
+<style scoped>
+/* Creation controls share the existing page headings and wrap on narrow screens. */
+.create-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.create-actions button { min-height: 44px; }
+</style>
