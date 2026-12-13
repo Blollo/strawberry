@@ -4,6 +4,9 @@
 # Safe by design:
 #   - Site text lives in MySQL; this script never connects to the database.
 #   - uploads/ (images added through the admin) is never uploaded or deleted.
+#   - images/ (bundled default images) is never uploaded: the admin replaces
+#     them, so a fresh server needs them copied once by hand.
+#   - Dropped FTP connections are retried with backoff instead of failing.
 #   - config/config.php (production credentials) is never uploaded or deleted.
 #   - Nothing on the server is deleted; files are only added or overwritten.
 #   - index.html is uploaded last, so visitors never get a page whose
@@ -55,10 +58,15 @@ echo "==> Uploading to $DEPLOY_HOST:$DEPLOY_PATH ${DRY_RUN:+(dry run)}"
 LFTP_PASSWORD="$DEPLOY_PASS" lftp --env-password -u "$DEPLOY_USER" "$DEPLOY_HOST" <<EOF
 set ftp:ssl-force true
 set ssl:verify-certificate true
-set net:max-retries 2
+set net:timeout 30
+set net:max-retries 8
+set net:reconnect-interval-base 5
+set net:reconnect-interval-multiplier 2
+set net:reconnect-interval-max 60
 mirror --reverse --verbose --no-perms $DRY_RUN \
   --exclude-glob index.html \
   --exclude ^uploads/ \
+  --exclude ^images/ \
   --exclude ^config/config\.php$ \
   --exclude ^app-logs/php-error\.log$ \
   "$BUILD" "$DEPLOY_PATH"
