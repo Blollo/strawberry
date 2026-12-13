@@ -1,6 +1,6 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv } from 'vite-plus';
 import vue from '@vitejs/plugin-vue';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +24,19 @@ export default defineConfig(({ mode }) => {
         '/api': env.DEV_API_TARGET || 'http://127.0.0.1:8080',
         '/uploads': env.DEV_API_TARGET || 'http://127.0.0.1:8080',
       },
+    },
+    fmt: {
+      singleQuote: true,
+      printWidth: 120,
+      ignorePatterns: ['.agents/**', '.claude/**', 'package-lock.json'],
+    },
+    lint: {
+      plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'vue'],
+      ignorePatterns: ['.agents/**', '.claude/**'],
+    },
+    staged: {
+      '*': 'vp check --fix',
+      '*.php': ['mago fmt', 'mago lint'],
     },
   };
 });
