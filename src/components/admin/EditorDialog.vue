@@ -64,7 +64,7 @@ onBeforeUnmount(() => {
   width: min(940px, calc(100% - 24px));
 }
 .editor::backdrop {
-  background: #302e288c;
+  background: var(--backdrop);
 }
 :global(html:has(.editor[open])) {
   overflow: hidden;
@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 12px;
   padding: 12px var(--editor-gutter);
-  background: #fffdfa;
+  background: var(--field);
 }
 .editor-heading {
   justify-content: space-between;

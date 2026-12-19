@@ -4,6 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Il portfolio letterario di Giusti Riccardo. Libri, storie e letture." />
+    <script>
+      // Apply the theme before the first paint, even if storage is unavailable.
+      let theme;
+      try {
+        theme = localStorage.getItem('theme');
+      } catch {
+        // Use the system preference.
+      }
+
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.preference = theme;
+      }
+
+      document.documentElement.dataset.theme =
+        document.documentElement.dataset.preference ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+
     <title>Giusti Riccardo</title>
   </head>
   <body>

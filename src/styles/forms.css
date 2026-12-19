@@ -16,9 +16,9 @@ select {
   width: 100%;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid #a9a294;
+  border: 1px solid var(--field-border);
   border-radius: 4px;
-  background: #fffdfa;
+  background: var(--field);
   color: var(--ink);
   font: 16px/1.6 var(--ui);
   transition: border-color 0.18s ease;
@@ -51,12 +51,12 @@ button:disabled {
 .secondary {
   background: transparent;
   color: var(--ink);
-  border-color: #a9a294;
+  border-color: var(--field-border);
 }
 button:hover:not(:disabled) {
   background: var(--accent);
   border-color: var(--accent);
-  color: white;
+  color: var(--paper);
 }
 button:active:not(:disabled) {
   background: var(--accent-pressed);
@@ -81,7 +81,7 @@ button:active:not(:disabled) {
 .danger:is(:hover, :active):not(:disabled) {
   background: var(--error);
   border-color: var(--error);
-  color: white;
+  color: var(--paper);
 }
 .field-hint {
   margin: 0;

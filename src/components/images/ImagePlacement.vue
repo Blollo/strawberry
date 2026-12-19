@@ -165,7 +165,7 @@ function endDrag(event) {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #fffdfa;
+  background: var(--field);
   font: 14px/1.5 var(--ui);
 }
 .placement p {
@@ -186,7 +186,7 @@ function endDrag(event) {
   min-height: 44px;
   margin: 0;
   padding: 4px 14px;
-  border: 1px solid #a9a294;
+  border: 1px solid var(--field-border);
   border-radius: 999px;
   cursor: pointer;
 }

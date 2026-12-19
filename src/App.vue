@@ -58,7 +58,7 @@ main:has(> .hero) {
   left: 16px;
   padding: 12px 20px;
   background: var(--ink);
-  color: white;
+  color: var(--paper);
   z-index: 20;
   transform: translateY(-160%);
   font-family: var(--ui);
