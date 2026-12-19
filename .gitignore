@@ -5,6 +5,7 @@ public/uploads/*
 .DS_Store
 
 # Machine-specific environment overrides and optional deployment credentials
+.env
 .env.local
 .env.development
 .env.*.local

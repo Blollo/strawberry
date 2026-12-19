@@ -91,6 +91,22 @@ try {
         HostingFixture\load_private_config() === ['test' => 'shared'],
         'Explicit protected configuration did not load.'
     );
+    $private = $root . '/config/config.php';
+    $envFile = $root . '/config/.env';
+    copy(__DIR__ . '/../config/config.example.php', $private);
+    rejects($private, 'backend .env');
+    $template = file_get_contents(__DIR__ . '/../config/.env.example');
+    $password = 'a;#b${HOME} c';
+    file_put_contents($envFile, str_replace('DB_PASSWORD=""', 'DB_PASSWORD="' . $password . '"', $template));
+    $settings = load_private_config();
+    check(hash_equals($password, $settings['password']), 'Password changed during parsing.');
+    check(str_contains($settings['dsn'], ';charset=utf8mb4'), 'DSN truncated.');
+    check($settings['smtp']['port'] === 465, 'Expected integer SMTP port.');
+    file_put_contents($envFile, str_replace('465', '65536', $template));
+    rejects($private, 'SMTP_PORT');
+    file_put_contents($envFile, 'SMTP_PORT=465');
+    rejects($private, 'SITE_URL');
+    echo "Backend environment checks passed.\n";
     echo "Shared hosting configuration checks passed.\n";
 } finally {
     $files = new RecursiveIteratorIterator(

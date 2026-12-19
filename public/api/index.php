@@ -20,6 +20,7 @@ require __DIR__ . '/lib/images.php';
 require __DIR__ . '/handlers/authentication.php';
 require __DIR__ . '/handlers/content.php';
 require __DIR__ . '/handlers/contact.php';
+require __DIR__ . '/handlers/chat.php';
 require __DIR__ . '/handlers/upload.php';
 require __DIR__ . '/handlers/photos.php';
 require __DIR__ . '/handlers/book_categories.php';
@@ -92,6 +93,7 @@ try {
 
     $privateActions = [
         'logout' => 'handle_logout',
+        'chat' => 'handle_chat',
         'upload' => 'handle_upload',
         'placeholder' => 'handle_placeholder',
         'save' => 'handle_save',

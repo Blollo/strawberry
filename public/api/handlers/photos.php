@@ -96,6 +96,7 @@ function handle_category_order(PDO $db, array $c, $input): never
         fail('Ordine non valido.');
     }
     $db->beginTransaction();
+    check_category_order($db, $input, 'SELECT id, title FROM photo_categories ORDER BY sort, id FOR UPDATE');
     $q = $db->prepare('UPDATE photo_categories SET sort=? WHERE id=?');
     foreach (array_values($ids) as $position => $id) {
         $q->execute([$position + 1, (int) $id]);

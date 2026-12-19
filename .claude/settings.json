@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./config/.env)",
+      "Read(./config/.env.local)",
+      "Read(./config/config.php)",
+      "Read(./public/config/.env)",
+      "Read(./public/config/config.php)",
+      "Read(./.aws/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": [
+        "./.env",
+        "./.env.local",
+        "./.env.development",
+        "./.env.production",
+        "./config/.env",
+        "./config/.env.local",
+        "./config/config.php",
+        "./public/config/.env",
+        "./public/config/config.php",
+        "./.aws"
+      ]
+    }
+  }
+}

@@ -51,7 +51,7 @@ npm run build
 BUILD=dist/production/public
 # Never ship local uploads or a local config, even if they ended up in the build.
 find "$BUILD/uploads" -mindepth 1 ! -name .htaccess -delete 2>/dev/null || true
-rm -f "$BUILD/config/config.php"
+rm -f "$BUILD/config/config.php" "$BUILD/config/.env"
 find "$BUILD/app-logs" -mindepth 1 ! -name .htaccess -delete 2>/dev/null || true
 
 echo "==> Uploading to $DEPLOY_HOST:$DEPLOY_PATH ${DRY_RUN:+(dry run)}"
@@ -67,6 +67,7 @@ mirror --reverse --verbose --no-perms $DRY_RUN \
   --exclude-glob index.html \
   --exclude ^uploads/ \
   --exclude ^images/ \
+  --exclude-glob .env \
   --exclude ^config/config\.php$ \
   --exclude ^app-logs/php-error\.log$ \
   "$BUILD" "$DEPLOY_PATH"

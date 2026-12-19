@@ -595,6 +595,8 @@ export function providePortfolio() {
     selectedCategory,
     sendContact,
     api,
+    refresh,
+    uploadImage,
     run,
     login,
     logout,

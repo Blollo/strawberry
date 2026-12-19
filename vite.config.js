@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
     },
     staged: {
       '*': 'vp check --fix',
-      '*.php': ['mago fmt', 'mago lint --fix --minimum-fail-level help'],
+      '*.php': ['mago fmt', 'mago lint --fix'],
     },
   };
 });

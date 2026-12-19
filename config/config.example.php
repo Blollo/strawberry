@@ -1,18 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
+$env = @parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW);
+if ($env === false) {
+    throw new RuntimeException('Missing or invalid backend .env file.');
+}
+
+$read = static function (string $key) use ($env): string {
+    $value = $env[$key] ?? null;
+    if (!is_string($value)) {
+        throw new RuntimeException("Missing or invalid backend setting {$key}.");
+    }
+    return $value;
+};
+
+$port = filter_var($read('SMTP_PORT'), FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 65535]
+]);
+if ($port === false) {
+    throw new RuntimeException('Invalid SMTP_PORT.');
+}
+
 return [
-    'site_url' => 'SITE_URL',
-    'dsn' => 'mysql:host=MYSQL_HOST;dbname=MYSQL_DBNAME;charset=utf8mb4',
-    'user' => 'MYSQL_USERNAME',
-    'password' => 'MYSQL_PASSWORD',
-    'contact_to' => 'TO_EMAIL_ADDRESS',
-    'mail_from' => 'FROM_EMAIL_ADDRESS',
-    'mail_transport' => 'smtp',
+    'ai' => [
+        'base_url' => $env['GENESYS_BASE_URL'] ?? '',
+        'model' => $env['GENESYS_MODEL'] ?? '',
+        'api_key' => $env['GENESYS_API_KEY'] ?? ''
+    ],
+    'site_url' => $read('SITE_URL'),
+    'dsn' => $read('DB_DSN'),
+    'user' => $read('DB_USER'),
+    'password' => $read('DB_PASSWORD'),
+    'contact_to' => $read('CONTACT_TO'),
+    'mail_from' => $read('MAIL_FROM'),
+    'mail_transport' => $read('MAIL_TRANSPORT'),
     'smtp' => [
-        'host' => 'smtps.interhost.it',
-        'port' => 465,
-        'security' => 'ssl',
-        'username' => 'NO_REPLY_EMAIL',
-        'password' => 'EMAIL_PASSWORD'
+        'host' => $read('SMTP_HOST'),
+        'port' => $port,
+        'security' => $read('SMTP_SECURITY'),
+        'username' => $read('SMTP_USERNAME'),
+        'password' => $read('SMTP_PASSWORD')
     ]
 ];
