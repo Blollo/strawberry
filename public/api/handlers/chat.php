@@ -26,7 +26,7 @@ function chat_messages(mixed $messages): ?array
     return $result;
 }
 
-function chat_context(mixed $page): array
+function chat_context(mixed $page, string $guidePath): array
 {
     $section = match ($page) {
         'home' => 'Home',
@@ -41,7 +41,7 @@ function chat_context(mixed $page): array
         'admin' => 'Area riservata',
         default => 'Non specificata'
     };
-    $guide = @file_get_contents(dirname(__DIR__, 3) . '/config/chat-guide.md');
+    $guide = @file_get_contents($guidePath);
     if ($guide === false || trim($guide) === '') {
         throw new RuntimeException('Chat guide unavailable.');
     }
@@ -76,7 +76,7 @@ function chat_completion(array $ai, array $messages): ?array
     $request = curl_init(rtrim($ai['base_url'], '/') . '/chat/completions');
     curl_setopt_array($request, [
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_CONNECTTIMEOUT => 12,
         CURLOPT_TIMEOUT => 45,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $ai['api_key']],
         CURLOPT_POSTFIELDS => json_encode([
@@ -90,7 +90,50 @@ function chat_completion(array $ai, array $messages): ?array
     ]);
     $body = curl_exec($request);
     $status = curl_getinfo($request, CURLINFO_RESPONSE_CODE);
-    return $status === 200 && is_string($body) ? json_decode($body, true)['choices'][0] ?? null : null;
+    if ($body === false) {
+        $code = curl_errno($request);
+        $phase = match (true) {
+            $code === 6 => 'DNS',
+            curl_getinfo($request, CURLINFO_CONNECT_TIME) <= 0 => 'connect',
+            curl_getinfo($request, CURLINFO_APPCONNECT_TIME) <= 0 => 'TLS',
+            default => 'response'
+        };
+        $ms = (int) round(curl_getinfo($request, CURLINFO_TOTAL_TIME) * 1000);
+        $port = parse_url($ai['base_url'], PHP_URL_PORT) ?? 443;
+        error_log("Chat AI: cURL {$code} (" . curl_strerror($code) . "), phase={$phase} port={$port} elapsed={$ms}ms");
+        return null;
+    }
+    return chat_response($status, $body);
+}
+
+/** Only log known labels. Provider messages can contain prompts or credentials. */
+function chat_response(int $status, string $body): ?array
+{
+    $data = json_decode($body, true);
+    if ($status !== 200 || isset($data['error'])) {
+        $param = $data['error']['param'] ?? null;
+        $fields = ['model', 'messages', 'tools', 'tool_choice', 'max_tokens', 'stream'];
+        $detail = in_array($param, $fields, true) ? " param={$param}" : '';
+        error_log("Chat AI: provider error HTTP {$status}{$detail}");
+        return null;
+    }
+    $choice = $data['choices'][0] ?? null;
+    if (!is_array($choice) || !is_array($choice['message'] ?? null)) {
+        error_log(
+            json_last_error() === JSON_ERROR_NONE ? 'Chat AI: missing choice or message' : 'Chat AI: invalid JSON'
+        );
+        return null;
+    }
+    $message = $choice['message'];
+    $text = $message['content'] ?? null;
+    if (empty($message['tool_calls']) && (!is_string($text) || trim($text) === '')) {
+        $reason = $choice['finish_reason'] ?? null;
+        $known = ['stop', 'length', 'content_filter', 'tool_calls', 'function_call'];
+        $finish = in_array($reason, $known, true) ? $reason : 'unknown';
+        error_log("Chat AI: empty reply finish_reason={$finish}");
+        return null;
+    }
+    return $choice;
 }
 
 function handle_chat(PDO $db, array $config, array $input): never
@@ -105,7 +148,7 @@ function handle_chat(PDO $db, array $config, array $input): never
     }
     rate($db, 'chat', 30);
     session_write_close();
-    $context = chat_context($input['page'] ?? null);
+    $context = chat_context($input['page'] ?? null, $config['chat_guide_path']);
     array_unshift($messages, $context);
     $choice = chat_completion($ai, $messages);
     $message = $choice['message'] ?? null;

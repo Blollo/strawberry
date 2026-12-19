@@ -37,9 +37,11 @@ session_set_cookie_params([
 ]);
 session_start();
 
+$configSource = 'unknown';
 try {
-    $c = load_private_config();
+    $c = load_private_config($configSource);
 } catch (Throwable $e) {
+    error_log("API configuration [{$configSource}]: " . config_failure_reason($e));
     fail('Il servizio deve essere configurato.', 503);
 }
 
