@@ -27,6 +27,7 @@ export function providePortfolio() {
   /** Photo categories, each with its ordered `photos` list. */
   const categories = ref([]);
   const settings = ref({});
+  const heroOverlay = computed(() => settings.value.heroImage_overlay ?? 1);
   /** False until the first content arrives: pages show skeletons instead of defaults until then. */
   const loaded = ref(false);
   /** Blurred stand-ins shown while images load: { [url]: { data, width, height } }. */
@@ -325,6 +326,7 @@ export function providePortfolio() {
     clearFeedback();
     const draft = { kind: 'text', ...options, target, value: readField(target) };
     if (draft.kind === 'image') {
+      if (target.setting === 'heroImage') draft.overlay = heroOverlay.value;
       draft.fit = readField(placementTarget(target, '_fit')) || (target.setting ? 'cover' : locate(target).fit);
       draft.focus = readField(placementTarget(target, '_focus')) || CENTER;
     }
@@ -353,6 +355,7 @@ export function providePortfolio() {
       if (target.setting) {
         const changes = { [target.setting]: value };
         if (current.kind === 'image') {
+          if (target.setting === 'heroImage') changes.heroImage_overlay = current.overlay;
           changes[target.setting + '_fit'] = current.fit;
           changes[target.setting + '_focus'] = current.focus;
         }
@@ -573,6 +576,7 @@ export function providePortfolio() {
     books,
     categories,
     settings,
+    heroOverlay,
     loaded,
     placeholderFor,
     auth,

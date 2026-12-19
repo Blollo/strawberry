@@ -214,6 +214,18 @@ function handle_settings(PDO $db, array $c, $input): never
         }
         $changes[$key] = mb_substr($input[$key], 0, 20000);
     }
+    if (array_key_exists('heroImage_overlay', $input)) {
+        $opacity = $input['heroImage_overlay'];
+        if (
+            !is_int($opacity) && !is_float($opacity)
+            || $opacity < 0
+            || $opacity > 1
+            || (round($opacity * 20) / 20) !== (float) $opacity
+        ) {
+            fail('Opacità non valida.');
+        }
+        $changes['heroImage_overlay'] = $opacity;
+    }
     foreach (SITE_IMAGE_DEFAULTS as $key => $default) {
         if (!array_key_exists($key, $input)) {
             continue;

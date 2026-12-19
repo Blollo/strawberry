@@ -19,6 +19,7 @@ const props = defineProps({
   fit: { type: String, default: 'cover' },
   focus: { type: String, default: '50% 50%' },
   ratio: { type: String, default: '4 / 5' },
+  overlay: Number,
   eager: { type: Boolean, default: false },
 });
 
@@ -90,6 +91,7 @@ const veilStyle = computed(() => ({
         aria-hidden="true"
       />
     </Transition>
+    <span v-if="overlay != null" class="framed-overlay" :style="{ opacity: overlay }" aria-hidden="true" />
   </span>
 </template>
 
@@ -101,6 +103,10 @@ const veilStyle = computed(() => ({
 }
 .framed-wrap > * {
   grid-area: 1 / 1;
+}
+.framed-overlay {
+  pointer-events: none;
+  background: linear-gradient(110deg, #171612c9, #171612a6);
 }
 /* A fixed-ratio frame; the image's object-fit/position come from the admin's choice. */
 .framed {

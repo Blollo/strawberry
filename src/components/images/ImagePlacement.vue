@@ -7,6 +7,7 @@ const props = defineProps({
   ratio: { type: String, default: '4 / 5' },
 });
 const fit = defineModel('fit', { type: String, default: 'cover' });
+const overlay = defineModel('overlay', Number);
 const focus = defineModel('focus', { type: String, default: '50% 50%' });
 
 const id = useId();
@@ -151,10 +152,14 @@ function endDrag(event) {
         </label>
       </div>
       <figure class="placement-preview">
-        <FramedImage :src="src" :fit="fit" :focus="focus" :ratio="ratio" eager />
+        <FramedImage :src="src" :fit="fit" :focus="focus" :overlay="overlay" :ratio="ratio" eager />
         <figcaption>Anteprima sul sito</figcaption>
       </figure>
     </div>
+    <label v-if="overlay != null" class="placement-adjust">
+      Opacità overlay · {{ overlay.toFixed(2).replace('.', ',') }}
+      <input v-model.number="overlay" type="range" min="0" max="1" step="0.05" />
+    </label>
   </div>
 </template>
 
