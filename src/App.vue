@@ -1,4 +1,5 @@
 <script setup>
+import { defineAsyncComponent } from 'vue';
 import PortfolioAlert from './components/PortfolioAlert.vue';
 import SiteHeader from './components/layout/SiteHeader.vue';
 import SiteFooter from './components/layout/SiteFooter.vue';
@@ -8,7 +9,8 @@ import CategoryEditor from './components/admin/CategoryEditor.vue';
 import FieldEditor from './components/admin/FieldEditor.vue';
 import { providePortfolio } from './composables/usePortfolio.js';
 
-const { edit, categoryEdit, bookCategoryEdit, field, loaded } = providePortfolio();
+const AdminChat = defineAsyncComponent(() => import('./components/admin/AdminChat.vue'));
+const { auth, edit, categoryEdit, bookCategoryEdit, field, loaded } = providePortfolio();
 
 function focusMain() {
   document.getElementById('main-content')?.focus();
@@ -23,6 +25,7 @@ function focusMain() {
     <RouterView />
   </main>
   <SiteFooter />
+  <AdminChat v-if="auth" />
   <BookEditor />
   <CategoryEditor />
   <BookCategoryEditor />

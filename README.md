@@ -11,6 +11,14 @@ Author portfolio built with Vue, PHP, and MySQL.
 
 Create an admin account with `php scripts/create-user.php email@example.com`.
 
+## Admin chat
+
+Enable PHP cURL and set `GENESYS_BASE_URL` (HTTPS including `/v1`), `GENESYS_MODEL` and `GENESYS_API_KEY` in the private `config/.env`. Existing installations need the AI mapping from `config/config.example.php` in their private PHP configuration. Sign in at `/#/admin` and open **Assistente AI** from the bottom right of any page.
+
+The backend expects a bearer-authenticated Chat Completions endpoint. It sends the current question and up to four previous exchanges, subject to a 24,000-byte limit. The site keeps the conversation in memory until you sign out, reload the site or start a new chat. The provider may apply its own retention policy.
+
+Run `php tests/chat.php` to check message validation without credentials.
+
 ## Build and test
 
 - `npm test` runs the JavaScript tests.
