@@ -161,7 +161,8 @@ async function send() {
         <div v-if="!history.length" class="welcome">
           <Sparkles :size="32" aria-hidden="true" />
           <h2>Come posso aiutarti?</h2>
-          Il servizio AI aziendale riceve la conversazione recente e il tipo di pagina aperta. Evita dati riservati.
+          Posso spiegarti come usare il sito, ad esempio come aggiungere un libro o cambiare un’immagine. Puoi anche
+          chiedermi di aggiungere un libro per te. Ti mostrerò un’anteprima da confermare.
         </div>
         <template v-for="(message, index) in history" :key="index">
           <div v-if="message.role === 'user'" class="bubble">{{ message.content }}</div>
