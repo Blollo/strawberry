@@ -1,8 +1,10 @@
 <script setup>
 import { Sparkles, ArrowUp, X, SquarePen } from '@lucide/vue';
-import { nextTick, ref } from 'vue';
+import { nextTick, onUnmounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { usePortfolio } from '../../composables/usePortfolio.js';
 import { renderReply } from '../../services/chatMarkdown.js';
+import { previewAction, applyAction } from '../../services/chatActions.js';
 
 const opened = ref(false);
 const launcher = ref(null);
@@ -15,11 +17,31 @@ async function toggle() {
   (opened.value ? input : launcher).value?.focus({ preventScroll: true });
 }
 
+const action = ref(null);
+const cover = ref(null);
+const preview = ref('');
+const visible = ref(false);
+
+function chooseCover(file) {
+  if (preview.value) URL.revokeObjectURL(preview.value);
+  cover.value = file;
+  preview.value = file ? URL.createObjectURL(file) : '';
+}
+
+onUnmounted(() => chooseCover(null));
+
+function clearAction() {
+  action.value = null;
+  visible.value = false;
+  chooseCover(null);
+}
+
 function reset() {
+  clearAction();
   history.value = [];
   question.value = '';
   error.value = '';
-  input.value.focus();
+  nextTick(() => input.value?.focus());
 }
 
 function onEnter(event) {
@@ -28,7 +50,8 @@ function onEnter(event) {
   send();
 }
 
-const { api } = usePortfolio();
+const route = useRoute();
+const { api, bookCategories, categories, refresh, uploadImage } = usePortfolio();
 const history = ref([]);
 const question = ref('');
 const pending = ref(false);
@@ -40,9 +63,47 @@ async function scrollLog() {
   if (log.value) log.value.scrollTop = log.value.scrollHeight;
 }
 
+function addReply(content) {
+  history.value.push({ role: 'assistant', content, html: renderReply(content) });
+}
+
+function cancelAction() {
+  clearAction();
+  addReply('Operazione annullata.');
+  scrollLog();
+}
+
+async function confirmAction() {
+  if (pending.value || !action.value) return;
+  pending.value = true;
+  const book = action.value.kind === 'create_book';
+  try {
+    await applyAction(action.value, api, uploadImage, cover.value, visible.value);
+    addReply(
+      book
+        ? visible.value
+          ? 'Libro salvato come visibile.'
+          : 'Libro salvato come bozza.'
+        : 'Ordine delle categorie aggiornato.',
+    );
+    try {
+      await refresh();
+    } catch {
+      error.value = 'Modifica salvata. Ricarica la pagina per vedere il risultato.';
+    }
+  } catch (e) {
+    addReply('Salvataggio non confermato. Controlla il sito prima di riprovare.');
+    error.value = e.message;
+  } finally {
+    clearAction();
+    pending.value = false;
+    await scrollLog();
+  }
+}
+
 async function send() {
   const content = question.value.trim();
-  if (!content || pending.value) return;
+  if (!content || pending.value || action.value) return;
   error.value = '';
   pending.value = true;
   history.value.push({ role: 'user', content });
@@ -54,8 +115,16 @@ async function send() {
   }
   await scrollLog();
   try {
-    const { reply } = await api('chat', { messages });
-    history.value.push({ role: 'assistant', content: reply, html: renderReply(reply) });
+    const { reply, proposal } = await api('chat', { messages, page: route.name });
+    if (proposal) {
+      try {
+        action.value = previewAction(proposal, bookCategories.value, categories.value);
+      } catch (e) {
+        addReply(e.message);
+      }
+    } else {
+      addReply(reply);
+    }
   } catch (e) {
     history.value.pop();
     question.value = content;
@@ -92,16 +161,51 @@ async function send() {
         <div v-if="!history.length" class="welcome">
           <Sparkles :size="32" aria-hidden="true" />
           <h2>Come posso aiutarti?</h2>
-          Le tue domande e le ultime risposte vengono inviate al servizio AI aziendale.
+          Il servizio AI aziendale riceve la conversazione recente e il tipo di pagina aperta. Evita dati riservati.
         </div>
         <template v-for="(message, index) in history" :key="index">
           <div v-if="message.role === 'user'" class="bubble">{{ message.content }}</div>
           <div v-else class="reply" v-html="message.html"></div>
         </template>
-        <span v-if="pending">Sto scrivendo…</span>
+        <div v-if="action" class="proposal">
+          <template v-if="action.kind === 'create_book'">
+            <strong>Nuovo libro</strong>
+            <div>{{ action.title }}</div>
+            <div v-if="action.description" class="description">{{ action.description }}</div>
+            <div>Categoria: {{ action.category?.title ?? 'Senza categoria' }}</div>
+            <label
+              >Copertina facoltativa
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                :disabled="pending"
+                @change="chooseCover($event.target.files[0])"
+              />
+            </label>
+            <img v-if="preview" :src="preview" alt="Anteprima copertina" />
+            <label class="checkbox"
+              ><input type="checkbox" v-model="visible" :disabled="pending" /> Visibile sul sito</label
+            >
+            <small v-if="!visible">Il libro sarà salvato come bozza.</small>
+            <small v-else-if="action.category && !action.category.visible">La categoria è nascosta.</small>
+          </template>
+          <template v-else>
+            <strong>Nuovo ordine · {{ action.section === 'books' ? 'Libri' : 'Foto' }}</strong>
+            <ol>
+              <li v-for="item in action.ordered" :key="item.id">{{ item.title }}</li>
+            </ol>
+          </template>
+        </div>
+        <span v-if="pending">{{ action ? 'Salvataggio…' : 'Sto scrivendo…' }}</span>
       </div>
       <div v-if="error" role="alert">{{ error }}</div>
-      <form @submit.prevent="send">
+      <div v-if="action" class="decision">
+        <button :disabled="pending" @click="cancelAction">Annulla</button>
+        <button :disabled="pending" @click="confirmAction">
+          {{ action.kind === 'create_book' ? 'Crea libro' : 'Conferma ordine' }}
+        </button>
+      </div>
+      <form v-else @submit.prevent="send">
         <textarea
           ref="input"
           v-model="question"
@@ -125,6 +229,7 @@ async function send() {
   position: fixed;
   z-index: 12;
   right: var(--edge);
+  max-width: calc(100% - 2 * var(--edge));
   bottom: max(var(--edge), env(safe-area-inset-bottom));
   font: 15px/1.55 var(--ui);
 }
@@ -149,7 +254,8 @@ button:hover:not(:disabled) {
   box-shadow: 0 6px 22px #122e2740;
 }
 aside {
-  width: min(410px, 100vw - 2 * var(--edge));
+  width: 410px;
+  max-width: 100%;
   height: min(610px, 100dvh - 2 * var(--edge) - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -294,5 +400,50 @@ textarea {
 }
 form button {
   flex: none;
+}
+.proposal {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.proposal img {
+  max-width: 100%;
+  max-height: 140px;
+}
+.description {
+  white-space: pre-wrap;
+}
+.proposal ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.proposal li {
+  padding: 2px;
+}
+.proposal input[type='file'] {
+  font-size: 14px;
+  padding: 8px;
+}
+.decision {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.decision button {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  border-radius: 22px;
+  padding: 8px 14px;
+}
+.decision button:first-child {
+  background: var(--surface);
+  color: var(--ink);
 }
 </style>

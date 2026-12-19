@@ -26,3 +26,20 @@ function rate(PDO $db, string $kind, int $limit): void
     }
     $db->prepare('INSERT INTO attempts(ip,kind) VALUES (?,?)')->execute([$ip, $kind]);
 }
+
+/** Check an optional category preview under the same lock used for the reorder. */
+function check_category_order(PDO $db, array $input, string $query): void
+{
+    if (!array_key_exists('expected', $input)) {
+        return;
+    }
+    $rows = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+    $ids = $input['ids'];
+    $current = array_column($rows, 'id');
+    sort($ids);
+    sort($current);
+    if ($rows !== $input['expected'] || $ids !== $current) {
+        $db->rollBack();
+        fail('Le categorie sono cambiate. Aggiorna la pagina e riprova.', 409);
+    }
+}

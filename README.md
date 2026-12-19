@@ -17,7 +17,13 @@ Enable PHP cURL and set `GENESYS_BASE_URL` (HTTPS including `/v1`), `GENESYS_MOD
 
 The backend expects a bearer-authenticated Chat Completions endpoint. It sends the current question and up to four previous exchanges, subject to a 24,000-byte limit. The site keeps the conversation in memory until you sign out, reload the site or start a new chat. The provider may apply its own retention policy.
 
-Run `php tests/chat.php` to check message validation without credentials.
+PHP adds the instructions and site manual from `config/chat-guide.md` and a predefined label for the current page. The browser sends the route name without URL parameters. The model may repeat information from the manual in its answers, so keep credentials and confidential material out of it.
+
+For deployment, install `config/chat-guide.md` in the private `config/` directory one level above the web root and update it when the site changes. The public deployment script does not copy this file. Chat requires the guide and fails closed if it is missing. Never put it in `public/`.
+
+The provider must accept native Chat Completions tools with automatic tool selection. PHP validates a single proposal for creating a book or moving one category before or after another. The browser resolves category names against the authenticated portfolio and displays a preview. Only confirmation invokes the existing authenticated upload, save or order APIs. Book visibility defaults to off. The selected cover goes directly to the site. The model receives neither the file nor the category lists. Cancelling discards the preview. If an upload succeeds but saving fails, the uploaded file may remain unused.
+
+Run `php tests/chat.php` to check message validation, page context and tool arguments without credentials. Run `npm test` to check previews and API dispatch.
 
 ## Build and test
 
