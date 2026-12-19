@@ -5,7 +5,7 @@ Author portfolio built with Vue, PHP, and MySQL.
 ## Local setup
 
 1. Run `mise install` (installs Mago, the PHP formatter and linter), then `npm ci`.
-2. Copy `config/config.example.php` to `config/config.php` and set your database and mail settings.
+2. Copy `config/.env.example` to `config/.env` and fill in the site, database and mail settings. Copy `config/config.example.php` to `config/config.php`. PHP reads the adjacent `.env` directly on each load. Keep every key, use double quotes and one line per value. Dollar signs, backslashes and semicolons are literal inside the quotes.
 3. Import `database/schema.sql` into a new MySQL database.
 4. Run `npm run dev:api` and `npm run dev` in separate terminals.
 
@@ -22,6 +22,8 @@ Create an admin account with `php scripts/create-user.php email@example.com`.
 
 Put FTP credentials in `.env.local` (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASS`, `DEPLOY_PATH`), then run `npm run deploy:check` to preview and `npm run deploy` to publish. The script needs `lftp`. It never uploads or deletes `uploads/` or `config/config.php`, and never deletes anything on the server.
 
-Deploy the contents of `dist/production/public/`, including hidden files. Keep `config/config.php` outside the document root and preserve it and `uploads/` across deployments.
+Deploy the contents of `dist/production/public/`, including hidden files. Keep both `config/config.php` and `config/.env` outside the document root, readable only by the necessary accounts. Preserve both files and `uploads/` across deployments.
+
+For existing servers, the current PHP configuration stays active until you migrate it manually. Back it up privately. Create the adjacent `.env` from the template using the server’s own values, then install `config/config.example.php` as `config.php`. If you use `APP_CONFIG_FILE`, place `.env` beside that PHP file. Verify database and mail access before retiring the backup. The root `.env.local` remains separate for deployment credentials.
 
 For older databases, apply any pending scripts in order: `upgrade-photos.sql`, `upgrade-book-categories.sql`, then `upgrade-book-order.sql`.
