@@ -9,7 +9,7 @@ import SkeletonCard from '../components/loading/SkeletonCard.vue';
 
 import { CENTER, usePortfolio } from '../composables/usePortfolio.js';
 
-const { publicBookCategories, publicCategories, readField, loaded } = usePortfolio();
+const { publicBookCategories, publicCategories, heroOverlay, readField, loaded } = usePortfolio();
 </script>
 
 <template>
@@ -25,6 +25,7 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
       <FramedImage
         v-if="value"
         :src="value"
+        :overlay="heroOverlay"
         :fit="readField({ setting: 'heroImage_fit' }) || 'cover'"
         :focus="readField({ setting: 'heroImage_focus' }) || CENTER"
         ratio="3 / 1"
@@ -152,13 +153,6 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
   height: 100%;
   padding: 0;
   background-color: transparent;
-}
-.hero-background::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(110deg, #171612c9, #171612a6);
 }
 /* The background bleeds to the window edges, so its edit outline goes inside. */
 .hero .hero-background.can-edit {

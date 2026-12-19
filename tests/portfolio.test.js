@@ -197,11 +197,20 @@ test('hero image settings support legacy defaults, upload placement, and removal
   state.openField(target, { kind: 'image', ratio: '3 / 1' });
   assert.equal(state.field.value.value, '/images/home-hero.webp');
   assert.equal(state.field.value.fit, 'cover');
+  assert.equal(state.field.value.overlay, 1);
+  state.field.value.overlay = 0;
   await state.uploadFieldImage(new Blob(['image']));
   state.field.value.focus = '30% 65%';
   await state.saveField();
-  assert.deepEqual(saves[0], { heroImage: image, heroImage_fit: 'cover', heroImage_focus: '30% 65%' });
+  assert.deepEqual(saves[0], {
+    heroImage: image,
+    heroImage_fit: 'cover',
+    heroImage_focus: '30% 65%',
+    heroImage_overlay: 0,
+  });
   state.openField(target, { kind: 'image' });
+  assert.equal(state.heroOverlay.value, 0);
+  assert.equal(state.field.value.overlay, 0);
   assert.equal(state.field.value.value, image);
   assert.equal(state.field.value.focus, '30% 65%');
   state.field.value.value = '';

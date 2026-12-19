@@ -27,6 +27,7 @@ const { field, busy, saveField, closeField, uploadFieldImage } = usePortfolio();
         v-if="field.value"
         v-model:fit="field.fit"
         v-model:focus="field.focus"
+        v-model:overlay="field.overlay"
         :src="field.value"
         :ratio="field.ratio"
       />
