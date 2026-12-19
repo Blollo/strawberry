@@ -247,6 +247,7 @@ button {
 }
 button:hover:not(:disabled) {
   background: #14362e;
+  color: white;
 }
 .launcher {
   width: 58px;
@@ -259,7 +260,7 @@ aside {
   height: min(610px, 100dvh - 2 * var(--edge) - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  background: #fffefa;
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: 0 14px 60px #302e2833;
@@ -304,7 +305,7 @@ aside {
   font-size: 14px;
 }
 .welcome svg {
-  color: var(--forest);
+  color: var(--success);
 }
 h2 {
   font:
@@ -315,8 +316,8 @@ h2 {
 }
 .bubble {
   align-self: flex-end;
-  background: #e1eee7;
-  color: #173c32;
+  background: var(--success-surface);
+  color: var(--success);
   max-width: 85%;
   padding: 10px 15px;
   border-radius: 18px 18px 4px;
@@ -341,7 +342,7 @@ h2 {
 }
 .reply :deep(a) {
   text-decoration: underline;
-  color: var(--forest);
+  color: var(--success);
 }
 .reply :deep(blockquote) {
   border-left: 3px solid var(--line);
@@ -382,10 +383,10 @@ form {
   border: 1px solid var(--line);
   padding: 8px;
   border-radius: 16px;
-  background: white;
+  background: var(--paper);
 }
 form:focus-within {
-  border-color: var(--forest);
+  border-color: var(--success);
 }
 textarea {
   border: 0;

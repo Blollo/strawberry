@@ -107,7 +107,7 @@ function remove() {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fffdfa;
+  background: var(--field);
 }
 .editor-group h3 {
   margin: 0;

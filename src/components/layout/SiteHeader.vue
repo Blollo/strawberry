@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { LogIn, UserRound } from '@lucide/vue';
+import ThemeToggle from './ThemeToggle.vue';
 import { usePortfolio } from '../../composables/usePortfolio.js';
 
 const route = useRoute();
@@ -48,6 +49,7 @@ onUnmounted(() => window.removeEventListener('scroll', updateScrollState));
             >{{ label }}</RouterLink
           >
         </div>
+        <ThemeToggle />
         <RouterLink
           class="nav-account"
           :to="{ name: 'admin' }"
@@ -87,7 +89,7 @@ header {
     gap 0.24s ease;
 }
 header.header--compact {
-  background: #f8f6f1f2;
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
   box-shadow: 0 4px 20px #302e280a;
 }
 .header--compact .header-content {
@@ -101,7 +103,7 @@ header.header--compact .wordmark {
 }
 @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
   header.header--compact {
-    background: #f8f6f1c7;
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
   }
@@ -160,7 +162,7 @@ nav a:not(.nav-account):is(.active, :hover, :focus-visible)::after {
   background: currentColor;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .header-content {
     gap: 20px;
   }
@@ -178,17 +180,18 @@ nav a:not(.nav-account):is(.active, :hover, :focus-visible)::after {
     display: none;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .header-content {
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 16px 8px;
     padding-block: 24px 16px;
   }
   header .wordmark {
-    font-size: 28px;
+    font-size: clamp(23px, 7.5vw, 28px);
+    margin-right: auto;
   }
   .header--compact .header-content {
-    gap: 2px;
+    gap: 2px 8px;
     padding-block: 6px 4px;
   }
   nav {
@@ -201,7 +204,6 @@ nav a:not(.nav-account):is(.active, :hover, :focus-visible)::after {
     gap: 8px;
   }
   nav .nav-account {
-    margin-left: auto;
     padding: 0;
     border: 0;
     min-width: 44px;
@@ -209,7 +211,7 @@ nav a:not(.nav-account):is(.active, :hover, :focus-visible)::after {
   }
   nav a {
     font-size: 14px;
-    padding-inline: 4px;
+    padding-inline: clamp(0px, 5vw - 16px, 4px);
   }
 }
 </style>

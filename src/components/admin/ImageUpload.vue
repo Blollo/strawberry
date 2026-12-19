@@ -75,7 +75,7 @@ function drop(event) {
   justify-items: center;
   gap: 12px;
   padding: clamp(16px, 3vw, 24px);
-  border: 1px dashed #a9a294;
+  border: 1px dashed var(--field-border);
   border-radius: 8px;
   background: var(--surface);
   text-align: center;

@@ -108,7 +108,7 @@ function onTouchEnd(event) {
   padding: 64px 80px 24px;
   border: 0;
   background: #161511;
-  color: var(--paper);
+  color: var(--on-photo);
   overscroll-behavior: contain;
 }
 .lightbox[open] {
@@ -154,7 +154,7 @@ function onTouchEnd(event) {
   border: 1px solid #f8f6f155;
   border-radius: 50%;
   background: #16151199;
-  color: var(--paper);
+  color: var(--on-photo);
   font-size: 20px;
 }
 .lightbox-button:disabled {

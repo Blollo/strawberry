@@ -128,7 +128,7 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
   isolation: isolate;
   padding: 0;
   background: #282623;
-  color: var(--paper);
+  color: var(--on-photo);
   --skeleton-base: #ffffff12;
   --skeleton-shine: #ffffff26;
 }
@@ -182,7 +182,7 @@ const { publicBookCategories, publicCategories, readField, loaded } = usePortfol
 }
 .hero a:focus-visible,
 .hero :deep(.edit-button:focus-visible) {
-  outline-color: var(--paper);
+  outline-color: var(--on-photo);
 }
 .hero :is(h1, p).can-edit {
   outline-color: currentColor;

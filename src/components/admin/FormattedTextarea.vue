@@ -175,9 +175,9 @@ function shortcut(event) {
   max-height: 60dvh;
   overflow-y: auto;
   padding: 14px 16px;
-  border: 1px dashed #a9a294;
+  border: 1px dashed var(--field-border);
   border-radius: 4px;
-  background: #fffdfa;
+  background: var(--field);
   font-size: 18px;
 }
 </style>
