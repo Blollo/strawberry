@@ -23,13 +23,25 @@ function rejects(string $path, string $message): void
     throw new RuntimeException('Expected config rejection.');
 }
 
+$missingKey = 'Missing or invalid backend setting DB_PASSWORD.';
+check(config_failure_reason(new RuntimeException($missingKey)) === $missingKey, 'Missing key was hidden.');
+check(
+    config_failure_reason(new Error('Call to undefined function parse_ini_file()'))
+    === 'PHP function parse_ini_file() is unavailable.',
+    'Unavailable INI parser was not identified.'
+);
+foreach ([new RuntimeException($missingKey . "\nsecret"), new ParseError('secret')] as $error) {
+    check(!str_contains(config_failure_reason($error), 'secret'), 'Config logs exposed private data.');
+}
+
 $temp = tempnam(sys_get_temp_dir(), 'private-config-');
 $previous = getenv('APP_CONFIG_FILE');
 $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? null;
 try {
     file_put_contents($temp, '<?php return ["test" => "private"];');
     putenv('APP_CONFIG_FILE=' . $temp);
-    check(load_private_config() === ['test' => 'private'], 'Private configuration did not load.');
+    check(load_private_config($source)['test'] === 'private', 'Private configuration did not load.');
+    check($source === 'APP_CONFIG_FILE', 'Override source not identified.');
     rejects('relative/config.php', 'absolute path');
     rejects($temp . '.missing', 'missing');
     rejects(__DIR__ . '/../public/api/index.php', 'outside the web root');
@@ -48,7 +60,7 @@ try {
 }
 
 // Isolated hosting tree: exercise automatic fallback without touching real secrets.
-$root = sys_get_temp_dir() . '/shared-config-' . bin2hex(random_bytes(6));
+$root = realpath(sys_get_temp_dir()) . '/shared-config-' . bin2hex(random_bytes(6));
 mkdir($root . '/public/api/lib', 0o700, true);
 mkdir($root . '/public/config', 0o700, true);
 mkdir($root . '/config', 0o700, true);
@@ -78,21 +90,31 @@ try {
     }
     copy(__DIR__ . '/../public/config/.htaccess', $root . '/public/config/.htaccess');
     check(
-        HostingFixture\load_private_config() === ['test' => 'shared'],
+        HostingFixture\load_private_config($source)['test'] === 'shared',
         'Protected shared configuration did not load.'
     );
+    check($source === 'shared', 'Shared source not identified.');
     file_put_contents($root . '/config/config.php', '<?php return ["test" => "private"];');
-    check(
-        HostingFixture\load_private_config() === ['test' => 'private'],
-        'Private configuration must take precedence.'
-    );
-    putenv('APP_CONFIG_FILE=' . $root . '/public/config/config.php');
-    check(
-        HostingFixture\load_private_config() === ['test' => 'shared'],
-        'Explicit protected configuration did not load.'
-    );
+    $shared = HostingFixture\load_private_config($source);
+    check($shared['test'] === 'shared', 'Protected site configuration must take precedence.');
+    check($shared['chat_guide_path'] === $root . '/public/config/chat-guide.md', 'Wrong shared guide path.');
+    putenv('APP_CONFIG_FILE=' . $root . '/config/config.php');
+    check(HostingFixture\load_private_config($source)['test'] === 'private', 'Explicit override ignored.');
+    putenv('APP_CONFIG_FILE');
+    unlink($root . '/public/config/config.php');
+    $local = HostingFixture\load_private_config($source);
+    check($source === 'private' && $local['test'] === 'private', 'Local fallback failed.');
+    check($local['chat_guide_path'] === $root . '/config/chat-guide.md', 'Wrong local guide path.');
     $private = $root . '/config/config.php';
     $envFile = $root . '/config/.env';
+    putenv('APP_CONFIG_FILE=' . $private);
+    file_put_contents($private, '<?php throw new TypeError("secret");');
+    try {
+        load_private_config();
+        throw new RuntimeException('Expected private configuration error.');
+    } catch (TypeError $error) {
+        check(config_failure_reason($error) === 'TypeError in config.php on line 1.', 'Unexpected error location.');
+    }
     copy(__DIR__ . '/../config/config.example.php', $private);
     rejects($private, 'backend .env');
     $template = file_get_contents(__DIR__ . '/../config/.env.example');

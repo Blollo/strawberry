@@ -2,7 +2,15 @@
 
 declare(strict_types=1);
 
-$env = @parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW);
+if (function_exists('parse_ini_file')) {
+    $env = @parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW);
+} else {
+    // Some shared hosts disable parse_ini_file but allow parsing local text.
+    $contents = @file_get_contents(__DIR__ . '/.env');
+    $env = $contents === false ? false : @parse_ini_string($contents, false, INI_SCANNER_RAW);
+    unset($contents);
+}
+
 if ($env === false) {
     throw new RuntimeException('Missing or invalid backend .env file.');
 }

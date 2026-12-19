@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite-plus';
@@ -9,7 +10,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '');
 
   return {
-    plugins: [vue()],
+    plugins: [
+      vue(),
+      {
+        name: 'chat-guide',
+        apply: 'build',
+        generateBundle() {
+          const source = readFileSync(new URL('./config/chat-guide.md', import.meta.url), 'utf8');
+          if (!source.trim()) throw new Error('Empty chat guide');
+          this.emitFile({ type: 'asset', fileName: 'config/chat-guide.md', source });
+        },
+      },
+    ],
     build: {
       outDir: mode === 'development' ? 'dist/development/public' : 'dist/production/public',
       sourcemap: mode === 'development',

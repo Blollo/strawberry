@@ -20,7 +20,7 @@ The backend expects a bearer-authenticated Chat Completions endpoint. It sends t
 
 PHP adds the instructions and site manual from `config/chat-guide.md` and a predefined label for the current page. The browser sends the route name without URL parameters. The model may repeat information from the manual in its answers, so keep credentials and confidential material out of it.
 
-For deployment, install `config/chat-guide.md` in the private `config/` directory one level above the web root and update it when the site changes. The public deployment script does not copy this file. Chat requires the guide and fails closed if it is missing. Never put it in `public/`.
+The build copies only the guide from the project’s `config/` directory to `dist/production/public/config/chat-guide.md`. The deploy script updates it automatically. PHP reads the guide alongside the active `config.php`. Chat requires a nonempty guide.
 
 The provider must accept native Chat Completions tools with automatic tool selection. PHP validates a single proposal for creating a book or moving one category before or after another. The browser resolves category names against the authenticated portfolio and displays a preview. Only confirmation invokes the existing authenticated upload, save or order APIs. Book visibility defaults to off. The selected cover goes directly to the site. The model receives neither the file nor the category lists. Cancelling discards the preview. If an upload succeeds but saving fails, the uploaded file may remain unused.
 
@@ -37,7 +37,9 @@ Run `php tests/chat.php` to check message validation, page context and tool argu
 
 Put FTP credentials in `.env.local` (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASS`, `DEPLOY_PATH`), then run `npm run deploy:check` to preview and `npm run deploy` to publish. The script needs `lftp`. It never uploads or deletes `uploads/` or `config/config.php`, and never deletes anything on the server.
 
-Deploy the contents of `dist/production/public/`, including hidden files. Keep both `config/config.php` and `config/.env` outside the document root, readable only by the necessary accounts. Preserve both files and `uploads/` across deployments.
+Deploy the contents of `dist/production/public/`, including hidden files. On shared hosting, use `giustiriccardo.it/config/` alongside `api/`. Keep its `.htaccess` set to `Require all denied`. Verify that requesting `/config/chat-guide.md` returns HTTP 403 before installing credentials. Upload `config.php` and `.env` manually to this protected directory. The deploy script preserves both files and `uploads/`.
+
+An explicit absolute `APP_CONFIG_FILE` takes precedence. Otherwise PHP looks for `config/config.php` inside the site first and falls back to the parent directory for local development. For an external configuration, maintain `chat-guide.md` beside that PHP file manually.
 
 For existing servers, the current PHP configuration stays active until you migrate it manually. Back it up privately. Create the adjacent `.env` from the template using the server’s own values, then install `config/config.example.php` as `config.php`. If you use `APP_CONFIG_FILE`, place `.env` beside that PHP file. Verify database and mail access before retiring the backup. The root `.env.local` remains separate for deployment credentials.
 
