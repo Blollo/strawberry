@@ -34,7 +34,8 @@ return [
     'ai' => [
         'base_url' => $env['GENESYS_BASE_URL'] ?? '',
         'model' => $env['GENESYS_MODEL'] ?? '',
-        'api_key' => $env['GENESYS_API_KEY'] ?? ''
+        'api_key' => $env['GENESYS_API_KEY'] ?? '',
+        'proxy_key' => $env['GENESYS_PROXY_KEY'] ?? ''
     ],
     'site_url' => $read('SITE_URL'),
     'dsn' => $read('DB_DSN'),

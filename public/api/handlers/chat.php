@@ -78,7 +78,11 @@ function chat_completion(array $ai, array $messages): ?array
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 12,
         CURLOPT_TIMEOUT => 45,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $ai['api_key']],
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $ai['api_key'],
+            'X-Proxy-Key: ' . $ai['proxy_key']
+        ],
         CURLOPT_POSTFIELDS => json_encode([
             'model' => $ai['model'],
             'messages' => $messages,
@@ -143,7 +147,12 @@ function handle_chat(PDO $db, array $config, array $input): never
         fail('Messaggi non validi o troppo lunghi. Prova con una domanda più breve.');
     }
     $ai = $config['ai'] ?? [];
-    if (empty($ai['api_key']) || empty($ai['model']) || !str_starts_with($ai['base_url'] ?? '', 'https://')) {
+    if (
+        empty($ai['api_key'])
+        || empty($ai['proxy_key'])
+        || empty($ai['model'])
+        || !str_starts_with($ai['base_url'] ?? '', 'https://')
+    ) {
         fail('Configura la chat nel file .env del backend.', 503);
     }
     rate($db, 'chat', 30);
