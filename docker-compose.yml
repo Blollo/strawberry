@@ -1,0 +1,19 @@
+# Local development database. Set DB_PASSWORD in a git-ignored .env next to this file.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-strawberry}
+      MYSQL_USER: ${DB_USER:-strawberry}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      # Generated on first start and printed once in the container logs.
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    ports:
+      - '127.0.0.1:${DB_PORT:-3306}:3306'
+    volumes:
+      - db-data:/var/lib/mysql
+      # Imported only when the data volume is empty.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+volumes:
+  db-data:
