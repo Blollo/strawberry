@@ -12,7 +12,7 @@
 #   - index.html is uploaded last, so visitors never get a page whose
 #     scripts are not on the server yet.
 #
-# Credentials go in .env.local (git-ignored):
+# Credentials go in .env (git-ignored):
 #   DEPLOY_HOST=ftp.example.com
 #   DEPLOY_USER=username
 #   DEPLOY_PASS=password
@@ -33,13 +33,13 @@ if ! command -v lftp >/dev/null; then
   exit 1
 fi
 
-if [[ -f .env.local ]]; then
-  set -a; source .env.local; set +a
+if [[ -f .env ]]; then
+  set -a; source .env; set +a
 fi
-: "${DEPLOY_HOST:?Set DEPLOY_HOST in .env.local}"
-: "${DEPLOY_USER:?Set DEPLOY_USER in .env.local}"
-: "${DEPLOY_PASS:?Set DEPLOY_PASS in .env.local}"
-: "${DEPLOY_PATH:?Set DEPLOY_PATH in .env.local}"
+: "${DEPLOY_HOST:?Set DEPLOY_HOST in .env}"
+: "${DEPLOY_USER:?Set DEPLOY_USER in .env}"
+: "${DEPLOY_PASS:?Set DEPLOY_PASS in .env}"
+: "${DEPLOY_PATH:?Set DEPLOY_PATH in .env}"
 
 echo "==> Testing"
 npm test
