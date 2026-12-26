@@ -44,9 +44,10 @@ const { publicBookCategories, publicCategories, heroOverlay, readField, loaded }
           :target="{ setting: 'heroNote' }"
           label="sottotitolo in homepage"
         />
-        <RouterLink :to="{ name: 'books' }"
-          >Esplora i libri <ArrowUpRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true"
-        /></RouterLink>
+        <a class="amazon-link" href="https://www.amazon.it/stores/author/B0HX5QXSZ2/allbooks">
+          Acquista su Amazon
+          <ArrowUpRight class="ui-icon" :size="19" :stroke-width="1.8" aria-hidden="true" />
+        </a>
       </div>
     </div>
   </section>
@@ -199,7 +200,6 @@ const { publicBookCategories, publicCategories, heroOverlay, readField, loaded }
   margin-block: 24px 16px;
   line-height: 1.55;
 }
-.hero-note a,
 .about-links > a {
   display: inline-flex;
   align-items: center;
@@ -208,9 +208,40 @@ const { publicBookCategories, publicCategories, heroOverlay, readField, loaded }
   font: 14px/1.5 var(--ui);
   color: var(--accent);
 }
-.hero-note a {
-  color: inherit;
-  text-decoration: underline;
+.amazon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 4px;
+  background: var(--on-photo);
+  color: #282623;
+  font: 600 15px/1.5 var(--ui);
+  box-shadow: 0 2px 8px #0002;
+}
+.amazon-link:hover {
+  background: #fff;
+  color: #282623;
+  text-decoration: none;
+  box-shadow: 0 6px 16px #0003;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .amazon-link {
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      background-color 220ms ease;
+  }
+  .amazon-link .ui-icon {
+    transition: transform 220ms ease;
+  }
+  .amazon-link:hover {
+    transform: translateY(-2px);
+  }
+  .amazon-link:hover .ui-icon {
+    transform: translate(3px, -3px);
+  }
 }
 .rule {
   display: block;

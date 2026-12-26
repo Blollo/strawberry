@@ -213,6 +213,7 @@ export function providePortfolio() {
     edit.value = {
       category_id: categoryId,
       title: '',
+      purchase_url: '',
       description: '',
       cover: '',
       cover_fit: 'contain',

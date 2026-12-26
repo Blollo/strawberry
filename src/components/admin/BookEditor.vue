@@ -1,4 +1,5 @@
 <script setup>
+import PurchaseLinkField from './PurchaseLinkField.vue';
 import { Plus } from '@lucide/vue';
 import EditorDialog from './EditorDialog.vue';
 import FormattedTextarea from './FormattedTextarea.vue';
@@ -42,6 +43,7 @@ function remove() {
           Puoi creare le categorie dalla pagina Libri.
         </p>
         <FormattedTextarea v-model="edit.description" label="Descrizione / sinossi" rows="5" />
+        <PurchaseLinkField v-model="edit.purchase_url" />
         <div class="editor-visibility">
           <label class="checkbox"
             ><input v-model="edit.visible" type="checkbox" aria-describedby="book-visibility-hint" />Visibile sul

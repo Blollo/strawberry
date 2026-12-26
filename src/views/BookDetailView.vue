@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowLeft } from '@lucide/vue';
+import { ArrowLeft, ArrowUpRight, Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 import NotFoundView from './NotFoundView.vue';
 import SkeletonText from '../components/loading/SkeletonText.vue';
@@ -7,7 +7,7 @@ import Editable from '../components/admin/Editable.vue';
 import FramedImage from '../components/images/FramedImage.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { selected, auth, publicBookCategories, loaded } = usePortfolio();
+const { selected, auth, openField, publicBookCategories, loaded } = usePortfolio();
 const category = computed(() =>
   publicBookCategories.value.find((category) => String(category.id) === String(selected.value?.category_id)),
 );
@@ -15,23 +15,40 @@ const category = computed(() =>
 
 <template>
   <section v-if="selected" class="detail">
-    <Editable
-      v-if="selected.cover || auth"
-      kind="image"
+    <div
+      v-if="selected.cover || selected.purchase_url || auth"
       class="detail-cover"
-      :target="{ book: selected.id, field: 'cover' }"
-      label="copertina"
+      :class="{ 'has-actions': selected.purchase_url || auth }"
     >
-      <FramedImage
-        v-if="selected.cover"
-        :src="selected.cover"
-        :fit="selected.cover_fit || 'contain'"
-        :focus="selected.cover_focus"
-        :alt="selected.title"
-        eager
-      />
-      <div v-else class="blank-cover">{{ selected.title }}</div>
-    </Editable>
+      <Editable kind="image" :target="{ book: selected.id, field: 'cover' }" label="copertina">
+        <FramedImage
+          v-if="selected.cover"
+          :src="selected.cover"
+          :fit="selected.cover_fit || 'contain'"
+          :focus="selected.cover_focus"
+          :alt="selected.title"
+          eager
+        />
+        <div v-else class="blank-cover">{{ selected.title }}</div>
+      </Editable>
+      <div v-if="selected.purchase_url || auth" class="purchase-actions">
+        <a v-if="selected.purchase_url" :href="selected.purchase_url">
+          Acquista il libro <ArrowUpRight :size="18" aria-hidden="true" />
+        </a>
+        <button
+          v-if="auth"
+          type="button"
+          class="secondary"
+          :aria-label="selected.purchase_url ? 'Modifica link di acquisto' : 'Aggiungi link di acquisto'"
+          @click="
+            openField({ book: selected.id, field: 'purchase_url' }, { kind: 'purchase', label: 'link di acquisto' })
+          "
+        >
+          <Pencil :size="16" aria-hidden="true" />
+          <span v-if="!selected.purchase_url">Aggiungi link di acquisto</span>
+        </button>
+      </div>
+    </div>
     <div>
       <RouterLink v-if="category" :to="{ name: 'book-category', params: { id: category.id } }"
         ><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" />
@@ -89,7 +106,33 @@ const category = computed(() =>
 .detail h1 {
   margin-top: 24px;
 }
+.purchase-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.purchase-actions :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font: 600 14px/1.5 var(--ui);
+}
+.purchase-actions a {
+  flex: 1;
+  background: var(--ink);
+  color: var(--paper);
+}
+.purchase-actions button:only-child {
+  width: 100%;
+}
 @media (width > 600px) {
+  .has-actions {
+    --actions-height: 64px;
+  }
   /* The cover stays in view beside a long description, and fits under the compact header. */
   .detail > .detail-cover {
     --sticky-image-top: calc(var(--compact-header-content-height) + 1px + 24px);
@@ -97,7 +140,10 @@ const category = computed(() =>
     position: sticky;
     top: var(--sticky-image-top);
     align-self: start;
-    width: min(100%, calc((100dvh - var(--sticky-image-top) - 24px) * var(--sticky-image-ratio)));
+    width: min(
+      100%,
+      calc((100dvh - var(--sticky-image-top) - 24px - var(--actions-height, 0px)) * var(--sticky-image-ratio))
+    );
   }
 }
 @media (max-width: 900px) {

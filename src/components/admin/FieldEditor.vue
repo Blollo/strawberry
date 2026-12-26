@@ -1,4 +1,5 @@
 <script setup>
+import PurchaseLinkField from './PurchaseLinkField.vue';
 import EditorDialog from './EditorDialog.vue';
 import FormattedTextarea from './FormattedTextarea.vue';
 import ImageUpload from './ImageUpload.vue';
@@ -35,6 +36,7 @@ const { field, busy, saveField, closeField, uploadFieldImage } = usePortfolio();
         Rimuovi immagine
       </button>
     </template>
+    <PurchaseLinkField v-else-if="field.kind === 'purchase'" v-model="field.value" />
     <FormattedTextarea
       v-else-if="field.kind === 'multiline'"
       v-model="field.value"

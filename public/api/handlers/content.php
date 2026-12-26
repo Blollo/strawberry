@@ -60,6 +60,17 @@ function handle_save(PDO $db, array $c, $input): never
     if (!$title || mb_strlen($title) > 255) {
         fail('Titolo obbligatorio (massimo 255 caratteri).');
     }
+    $url = $input['purchase_url'] ?? '';
+    if (!is_string($url)) {
+        fail('Link di acquisto non valido.');
+    }
+    $url = trim($url);
+    if (
+        $url !== ''
+        && (strlen($url) > 2048 || !preg_match('~^https?://~i', $url) || !filter_var($url, FILTER_VALIDATE_URL))
+    ) {
+        fail('Inserisci un link di acquisto HTTP o HTTPS valido (massimo 2048 caratteri).');
+    }
     [$cover, $coverFit, $coverFocus] = image_input($input, 'cover', 'contain', 'Copertina non valida.');
     $chapters = $input['chapters'] ?? [];
     if (!is_array($chapters) || count($chapters) > 500) {
@@ -85,6 +96,7 @@ function handle_save(PDO $db, array $c, $input): never
         $categoryId,
         $title,
         (string) ($input['description'] ?? ''),
+        $url,
         $cover,
         $coverFit,
         $coverFocus,
@@ -107,12 +119,12 @@ function handle_save(PDO $db, array $c, $input): never
             : next_book_sort($db, $categoryId);
         $values[] = $id;
         $db->prepare(
-            'UPDATE books SET category_id=?,title=?,description=?,cover=?,cover_fit=?,cover_focus=?,visible=?,chapters=?,sort=? WHERE id=?'
+            'UPDATE books SET category_id=?,title=?,description=?,purchase_url=?,cover=?,cover_fit=?,cover_focus=?,visible=?,chapters=?,sort=? WHERE id=?'
         )->execute($values);
     } else {
         $values[] = next_book_sort($db, $categoryId);
         $db->prepare(
-            'INSERT INTO books(category_id,title,description,cover,cover_fit,cover_focus,visible,chapters,sort) VALUES(?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO books(category_id,title,description,purchase_url,cover,cover_fit,cover_focus,visible,chapters,sort) VALUES(?,?,?,?,?,?,?,?,?,?)'
         )->execute($values);
     }
     delete_unreferenced_uploads($db, $previous);
