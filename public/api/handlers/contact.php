@@ -20,7 +20,7 @@ function handle_contact(PDO $db, array $c, $input): never
     try {
         send_email($c, $c['contact_to'] ?? '', 'Messaggio dal portfolio', "Da: {$email}\n\n{$message}", $email);
     } catch (Throwable $e) {
-        error_log('Contact email: ' . $e->getMessage());
+        error_log('Contact email: ' . $e::class);
         fail('Invio non riuscito. Riprova più tardi.', 502);
     }
 

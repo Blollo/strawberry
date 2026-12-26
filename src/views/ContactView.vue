@@ -16,6 +16,11 @@ const { email, message, website, busy, sendContact } = usePortfolio();
       <label class="trap" aria-hidden="true"
         >Sito web<input v-model="website" tabindex="-1" autocomplete="off"
       /></label>
+      <p class="privacy-notice">
+        Giusti Riccardo usa la tua email e il messaggio per risponderti. Entrambi sono necessari. Per prevenire abusi
+        registra un identificativo ricavato dal tuo indirizzo IP. Evita dati sensibili o di altre persone.
+        <RouterLink :to="{ name: 'privacy' }">Informativa privacy e diritto di opposizione</RouterLink>
+      </p>
       <button :disabled="busy">
         Invia messaggio <ArrowUpRight class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" />
       </button>
@@ -24,6 +29,15 @@ const { email, message, website, busy, sendContact } = usePortfolio();
 </template>
 
 <style scoped>
+.privacy-notice {
+  margin: 0;
+  color: var(--muted);
+  font: 14px/1.65 var(--ui);
+}
+.privacy-notice a {
+  color: var(--ink);
+  text-decoration: underline;
+}
 /* A honeypot field, hidden from people but filled in by spam bots. */
 .trap {
   position: absolute;

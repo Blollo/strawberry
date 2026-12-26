@@ -67,7 +67,7 @@ function onTouchEnd(event) {
   >
     <template v-if="photo">
       <div class="lightbox-stage">
-        <img :src="photo.image" :alt="photo.caption || `Foto ${index + 1} di ${photos.length}`" />
+        <img :src="photo.image" :alt="photo.alt || photo.caption || `Foto ${index + 1} di ${photos.length}`" />
       </div>
       <p class="lightbox-caption">
         <span v-if="photo.caption">{{ photo.caption }}</span>

@@ -1,24 +1,26 @@
 /** The site's image cap (handlers/upload.php); the server may report a lower real limit. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-/** Formats the server stores as they are; anything else (e.g. HEIC) is converted first. */
+/** Formats the server accepts. */
 const STORED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** Longest side kept when an image must be compressed: ample for full-screen viewing. */
 const MAX_EDGE = 4096;
 const QUALITIES = [0.9, 0.8, 0.7];
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
-/**
- * Returns `file` unchanged when it fits `maxBytes` in a format the server stores; otherwise
- * re-encodes it in the browser, lowering quality and then size until it fits. A file
- * of unknown type is passed through for the server to judge. PNG/WebP become WebP so
- * transparency survives; everything else becomes JPEG. EXIF rotation is applied and
- * metadata (camera, GPS) is dropped. `decode`/`encode` are injectable for tests.
- */
+// Keep clean, small pictures lossless. Re-encode when the file contains common
+// EXIF, IPTC, XMP or text chunks, even when it already fits the upload limit.
+async function hasMetadata(file) {
+  const bytes = new TextDecoder('latin1').decode(await file.arrayBuffer());
+  // APP1, APP13 and COM are segment markers only in JPEG.
+  if (bytes.startsWith('\xff\xd8')) return /\xff[\xe1\xed\xfe]/.test(bytes);
+  return /EXIF|XMP |eXIf|iTXt|tEXt|zTXt/.test(bytes);
+}
+
 export async function compressImage(file, options = {}) {
   const { maxBytes = MAX_UPLOAD_BYTES, maxEdge = MAX_EDGE, decode = decodeImage, encode = encodeImage } = options;
   if (!file) return file;
   const convert = file.type !== '' && !STORED_TYPES.includes(file.type);
-  if (!convert && file.size <= maxBytes) return file;
+  if (!convert && file.size <= maxBytes && !(await hasMetadata(file))) return file;
   const type = ['image/png', 'image/webp'].includes(file.type) ? 'image/webp' : 'image/jpeg';
   const image = await decode(file);
   try {

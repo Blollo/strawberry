@@ -33,7 +33,7 @@ function handle_forgot(PDO $db, array $c, $input): never
             send_email($c, $input['email'], 'Reimposta la password', "Apri questo link entro 30 minuti:\n" . $link);
         } catch (Throwable $e) {
             $db->prepare('DELETE FROM password_resets WHERE token_hash=?')->execute([hash('sha256', $token)]);
-            error_log('Password reset email: ' . $e->getMessage());
+            error_log('Password reset email: ' . $e::class);
 
             // Keep the response identical for known and unknown accounts.
         }
@@ -68,6 +68,9 @@ function handle_reset(PDO $db, array $c, $input): never
 function handle_logout(PDO $db, array $c, $input): never
 {
     $_SESSION = [];
+    $cookie = session_get_cookie_params();
+    unset($cookie['lifetime']);
+    setcookie(session_name(), '', ['expires' => time() - 3600] + $cookie);
     session_destroy();
     respond(['ok' => true]);
 }

@@ -76,7 +76,7 @@ function remove() {
         :aria-pressed="edit.cover === photo.image"
         @click="pickCover(photo)"
       >
-        <img :src="photo.image" :alt="photo.caption || 'Foto ' + (i + 1)" />
+        <img :src="photo.image" :alt="photo.alt || photo.caption || 'Foto ' + (i + 1)" />
       </button>
     </div>
     <p v-if="!edit.cover" class="field-hint">Senza copertina, la categoria mostra la sua prima foto.</p>
@@ -90,11 +90,23 @@ function remove() {
 
     <h3 class="editor-divider">Foto ({{ edit.photos.length }})</h3>
     <ImageUpload label="Scegli foto" multiple :disabled="busy" @select="uploadPhotos" />
+    <p class="field-hint">
+      Il caricamento può rimuovere i metadati. Riporta eventuali crediti richiesti nella didascalia.
+    </p>
     <fieldset v-for="(photo, i) in edit.photos" :key="photo.image" class="photo-row">
       <legend>Foto {{ i + 1 }}</legend>
       <div class="photo-row-main">
         <img class="photo-row-thumb" :src="photo.image" alt="" loading="lazy" />
-        <label>Didascalia (facoltativa)<input v-model="photo.caption" maxlength="500" /></label>
+        <div class="photo-text">
+          <label
+            >Testo alternativo<input
+              v-model.trim="photo.alt"
+              maxlength="500"
+              placeholder="Descrivi la foto per chi non la vede"
+          /></label>
+          <label>Didascalia (facoltativa)<input v-model="photo.caption" maxlength="500" /></label>
+          <small v-if="!photo.alt && !photo.caption?.trim()">Manca una descrizione accessibile.</small>
+        </div>
       </div>
       <ImagePlacement
         v-if="placing === photo.image"
@@ -168,8 +180,13 @@ function remove() {
   gap: 16px;
   margin-bottom: 16px;
 }
-.photo-row-main label {
+.photo-text {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
   flex: 1;
+}
+.photo-row-main label {
   margin-bottom: 0;
 }
 .photo-row-thumb {

@@ -12,7 +12,7 @@ afterEach(() => {
   Object.assign(globalThis, originals);
 });
 
-async function mount() {
+async function mount(authenticated = true) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: routes.map((route) => (route.component ? { ...route, component: { render: () => null } } : route)),
@@ -25,8 +25,12 @@ async function mount() {
     return {
       ok: true,
       json: async () =>
-        url.endsWith('session')
-          ? { csrf: 'session-token', authenticated: true, uploadLimit: 2 * 1024 * 1024 }
+        url.endsWith('status') || url.endsWith('session')
+          ? {
+              csrf: authenticated || url.endsWith('session') ? 'session-token' : null,
+              authenticated,
+              uploadLimit: 2 * 1024 * 1024,
+            }
           : {
               books: [
                 { id: 1, title: 'Public', visible: true, chapters: [{ title: 'One', text: 'Text' }] },
@@ -74,7 +78,7 @@ test('session initializes before content and hidden books cannot be selected pub
   const { state, requests, router } = await mount();
   assert.deepEqual(
     requests.map((request) => request.action),
-    ['session', 'content'],
+    ['status', 'content'],
   );
   assert.equal(state.auth.value, true);
   assert.deepEqual(
@@ -606,4 +610,19 @@ test('inline edits change only the requested translation', async () => {
   const saved = JSON.parse(requests.find((request) => request.action === 'save').options.body);
   assert.equal(saved.chapters[0].text, 'Text');
   assert.equal(saved.variants[0].chapters[0].text, 'Day');
+});
+
+test('anonymous visitors request a CSRF session only on first submission', async () => {
+  const { state, requests } = await mount(false);
+  assert.deepEqual(
+    requests.map((r) => r.action),
+    ['status', 'content'],
+  );
+  await state.sendContact();
+  await state.sendContact();
+  assert.deepEqual(
+    requests.map((r) => r.action),
+    ['status', 'content', 'session', 'contact', 'contact'],
+  );
+  assert.equal(requests[3].options.headers['X-CSRF-Token'], 'session-token');
 });

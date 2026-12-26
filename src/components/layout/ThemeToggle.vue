@@ -18,8 +18,8 @@ function toggleTheme() {
   else dataset.preference = dark.value ? 'light' : 'dark';
   applyTheme();
   try {
-    if (dataset.preference) localStorage.setItem('theme', dataset.preference);
-    else localStorage.removeItem('theme');
+    if (dataset.preference) sessionStorage.setItem('theme', dataset.preference);
+    else sessionStorage.removeItem('theme');
   } catch {
     // The selection still works for this page.
   }

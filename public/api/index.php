@@ -35,7 +35,13 @@ session_set_cookie_params([
     'samesite' => 'Strict',
     'path' => '/'
 ]);
-session_start();
+$action = $_GET['action'] ?? 'content';
+$method = $_SERVER['REQUEST_METHOD'];
+// A public read only resumes an existing session. The CSRF request starts one on demand.
+if (isset($_COOKIE[session_name()]) || $method === 'GET' && $action === 'session') {
+    session_start();
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
 
 $configSource = 'unknown';
 try {
@@ -51,9 +57,6 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false
     ]);
-    $action = $_GET['action'] ?? 'content';
-    $method = $_SERVER['REQUEST_METHOD'];
-    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
     if (isset($_SESSION['user']) && (time() - ($_SESSION['last_activity'] ?? 0)) > 3600) {
         unset($_SESSION['user']);
@@ -61,14 +64,17 @@ try {
     if (isset($_SESSION['user'])) {
         $_SESSION['last_activity'] = time();
     }
-    if ($method === 'GET' && $action === 'session') {
+    if ($method === 'GET' && in_array($action, ['status', 'session'], true)) {
         respond([
             'authenticated' => isset($_SESSION['user']),
-            'csrf' => $_SESSION['csrf'],
+            'csrf' => $_SESSION['csrf'] ?? null,
             'uploadLimit' => upload_limit()
         ]);
     }
-    if ($method === 'POST' && !hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {
+    if (
+        $method === 'POST'
+        && (!isset($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))
+    ) {
         fail('Sessione scaduta. Ricarica la pagina.', 403);
     }
     $input = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -114,6 +120,6 @@ try {
     }
     fail('Operazione non trovata.', 404);
 } catch (Throwable $e) {
-    error_log($e->getMessage());
+    error_log('API failure: ' . $e::class . ' at ' . basename($e->getFile()) . ':' . $e->getLine());
     fail('Servizio temporaneamente non disponibile.', 503);
 }

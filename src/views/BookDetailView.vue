@@ -10,6 +10,15 @@ import { usePortfolio } from '../composables/usePortfolio.js';
 
 const { selectedBook, bookQuery, selectLanguage, selected, auth, openField, publicBookCategories, loaded } =
   usePortfolio();
+const sellerHost = computed(() => {
+  const url = selected.value?.purchase_url;
+  try {
+    const link = new URL(url);
+    return ['https:', 'http:'].includes(link.protocol) ? link.hostname.replace(/^www\./, '') : '';
+  } catch {
+    return '';
+  }
+});
 const category = computed(() =>
   publicBookCategories.value.find((category) => String(category.id) === String(selected.value?.category_id)),
 );
@@ -38,8 +47,8 @@ const category = computed(() =>
         <div v-else class="blank-cover">{{ selected.title }}</div>
       </Editable>
       <div v-if="selected.purchase_url || auth" class="purchase-actions">
-        <a v-if="selected.purchase_url" :href="selected.purchase_url">
-          Acquista il libro <ArrowUpRight :size="18" aria-hidden="true" />
+        <a v-if="sellerHost" :href="selected.purchase_url" rel="noreferrer">
+          Acquista su {{ sellerHost }} <ArrowUpRight :size="18" aria-hidden="true" />
         </a>
         <button
           v-if="auth"
@@ -147,6 +156,7 @@ const category = computed(() =>
 }
 .purchase-actions a {
   flex: 1;
+  overflow-wrap: anywhere;
   background: var(--ink);
   color: var(--paper);
 }

@@ -39,6 +39,10 @@ function handle_category_save(PDO $db, array $c, $input): never
         if ($image === '') {
             fail('Foto non valida.');
         }
+        $alt = $photo['alt'] ?? '';
+        if (!is_string($alt)) {
+            fail('Testo alternativo non valido.');
+        }
         $caption = $photo['caption'] ?? '';
         if (!is_string($caption)) {
             fail('Didascalia non valida.');
@@ -47,6 +51,7 @@ function handle_category_save(PDO $db, array $c, $input): never
             'image' => $image,
             'image_fit' => $fit,
             'image_focus' => $focus,
+            'alt' => mb_substr(trim($alt), 0, 500),
             'caption' => mb_substr(trim($caption), 0, 500)
         ];
     }

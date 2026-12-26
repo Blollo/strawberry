@@ -73,7 +73,7 @@ function close() {
           <button
             type="button"
             class="photo-tile"
-            :aria-label="'Apri ' + (photo.caption || 'foto ' + (i + 1))"
+            :aria-label="'Apri ' + (photo.alt || photo.caption || 'foto ' + (i + 1))"
             @click="show(i)"
           >
             <FramedImage
@@ -81,7 +81,7 @@ function close() {
               :fit="photo.image_fit"
               :focus="photo.image_focus"
               ratio="1 / 1"
-              :alt="photo.caption"
+              :alt="photo.alt || photo.caption"
             />
           </button>
         </Editable>

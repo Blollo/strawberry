@@ -61,7 +61,17 @@ export function providePortfolio() {
       error.value = '';
     },
   );
-  const api = createApi(() => csrf.value);
+  const request = createApi(() => csrf.value);
+  let pendingSession;
+  async function api(action, data) {
+    if (data !== undefined && !csrf.value) {
+      pendingSession ??= request('session').finally(() => {
+        pendingSession = undefined;
+      });
+      csrf.value = (await pendingSession).csrf;
+    }
+    return request(action, data);
+  }
 
   const publicBookCategories = computed(() => bookCategories.value.filter((category) => category.visible));
   const publicBooks = computed(() =>
@@ -176,7 +186,7 @@ export function providePortfolio() {
 
   onMounted(async () => {
     await run(async () => {
-      const session = await api('session');
+      const session = await api('status');
       csrf.value = session.csrf;
       auth.value = session.authenticated;
       if (session.uploadLimit > 0) uploadLimit.value = Math.min(session.uploadLimit, MAX_UPLOAD_BYTES);
@@ -206,6 +216,7 @@ export function providePortfolio() {
   function logout() {
     return run(async () => {
       await api('logout', {});
+      csrf.value = '';
       try {
         await router.replace({ name: 'home' });
       } finally {
@@ -394,6 +405,7 @@ export function providePortfolio() {
         const copy = clone(original);
         const owner = ownerIn(copy, place);
         if (!owner) throw Error(place.missingChild);
+        if (target.photo != null && target.field === 'image' && owner.image !== value) owner.alt = '';
         owner[target.field] = value;
         if (current.kind === 'image') {
           owner[target.field + '_fit'] = current.fit;

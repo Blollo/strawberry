@@ -62,6 +62,13 @@ function handle_upload(PDO $db, array $c, $input): never
     if (!$ext || !getimagesize($f['tmp_name'])) {
         fail('Formato immagine non valido: usa JPG, PNG o WebP.');
     }
+    // Older clients may send unprocessed originals. Reject common metadata
+    // segments rather than publishing them or relying on a server image codec.
+    $bytes = file_get_contents($f['tmp_name']);
+    $pattern = $mime === 'image/jpeg' ? '~\xff[\xe1\xed\xfe]~' : '~EXIF|XMP |eXIf|iTXt|tEXt|zTXt~';
+    if ($bytes === false || preg_match($pattern, $bytes) !== 0) {
+        fail('Immagine con metadati. Esporta una copia senza metadati e riprova.');
+    }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
     if (!move_uploaded_file($f['tmp_name'], dirname(__DIR__, 2) . '/uploads/' . $name)) {
         fail('Caricamento non riuscito.', 500);

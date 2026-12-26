@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/retention.php';
+
 function respond($data, int $status = 200): never
 {
     http_response_code($status);
@@ -16,6 +18,7 @@ function fail(string $message, int $status = 400): never
 
 function rate(PDO $db, string $kind, int $limit): void
 {
+    purge_expired_records($db);
     $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
     $q = $db->prepare(
         'SELECT COUNT(*) FROM attempts WHERE ip=? AND kind=? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'

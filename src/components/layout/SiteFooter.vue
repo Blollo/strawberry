@@ -2,6 +2,10 @@
   <footer>
     <RouterLink class="wordmark" :to="{ name: 'home' }">Giusti Riccardo</RouterLink>
     <span>© {{ new Date().getFullYear() }}</span>
+    <nav aria-label="Informazioni legali">
+      <RouterLink :to="{ name: 'privacy' }">Privacy e cookie</RouterLink>
+      <RouterLink :to="{ name: 'legal' }">Note legali</RouterLink>
+    </nav>
     <div class="footer-actions">
       <div class="footer-socials">
         <a
@@ -43,11 +47,17 @@ footer {
   padding-inline: var(--page-gutter);
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
   color: var(--muted);
   font: 13px/1.5 var(--ui);
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 footer .wordmark {
   font-family: Georgia, serif;
@@ -122,7 +132,7 @@ footer a {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   footer {
     flex-wrap: wrap;
     gap: 8px 24px;
@@ -130,6 +140,10 @@ footer a {
   }
   footer .wordmark {
     width: 100%;
+  }
+  footer nav {
+    width: 100%;
+    order: 1;
   }
   .footer-actions {
     margin-left: auto;

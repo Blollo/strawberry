@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../lib/photo_descriptions.php';
+
 function handle_content(PDO $db, array $c, $input): never
 {
     $rows = $db->query(
@@ -22,7 +24,7 @@ function handle_content(PDO $db, array $c, $input): never
         'SELECT * FROM photo_categories' . (isset($_SESSION['user']) ? '' : ' WHERE visible=1') . ' ORDER BY sort, id'
     )->fetchAll();
     foreach ($categories as &$category) {
-        $category['photos'] = json_decode($category['photos'], true) ?: [];
+        $category['photos'] = array_map('with_photo_description', json_decode($category['photos'], true) ?: []);
         $category['visible'] = (bool) $category['visible'];
     }
     unset($category);

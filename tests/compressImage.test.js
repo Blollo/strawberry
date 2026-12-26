@@ -31,7 +31,7 @@ function fakeCodec({ width = 6000, height = 4000, bytesPerPixel = 0.5 } = {}) {
   };
 }
 
-test('images within the limit are uploaded untouched', async () => {
+test('clean images within the limit are uploaded untouched', async () => {
   const file = fileOf(MAX_UPLOAD_BYTES, 'ok.jpg', 'image/jpeg');
   const codec = fakeCodec();
   assert.equal(await compressImage(file, codec), file);
@@ -101,4 +101,17 @@ test('formats the server does not store, like HEIC, are converted even when smal
   assert.equal(result.name, 'IMG_0002.jpg');
   const untyped = fileOf(1 * MB, 'blob', '');
   assert.equal(await compressImage(untyped, fakeCodec()), untyped);
+});
+
+test('small photos with metadata are re-encoded before upload', async () => {
+  for (const [type, marker] of [
+    ['image/jpeg', new Uint8Array([0xff, 0xd8, 0xff, 0xe1])],
+    ['image/png', 'eXIf'],
+    ['image/webp', 'XMP '],
+  ]) {
+    const codec = fakeCodec({ width: 30, height: 30 });
+    const result = await compressImage(new File([marker, ' location'], 'small', { type }), codec);
+    assert.equal(codec.calls.length, 1);
+    assert.equal((await result.text()).includes('location'), false);
+  }
 });

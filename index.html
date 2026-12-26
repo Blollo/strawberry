@@ -8,7 +8,12 @@
       // Apply the theme before the first paint, even if storage is unavailable.
       let theme;
       try {
-        theme = localStorage.getItem('theme');
+        localStorage.removeItem('theme'); // Retire the earlier persistent preference.
+      } catch {
+        // Storage can be blocked independently.
+      }
+      try {
+        theme = sessionStorage.getItem('theme');
       } catch {
         // Use the system preference.
       }

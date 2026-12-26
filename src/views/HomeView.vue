@@ -44,7 +44,7 @@ const { publicBookCategories, publicCategories, heroOverlay, readField, loaded }
           :target="{ setting: 'heroNote' }"
           label="sottotitolo in homepage"
         />
-        <a class="amazon-link" href="https://www.amazon.it/stores/author/B0HX5QXSZ2/allbooks">
+        <a class="amazon-link" rel="noreferrer" href="https://www.amazon.it/stores/author/B0HX5QXSZ2/allbooks">
           Acquista su Amazon
           <ArrowUpRight class="ui-icon" :size="19" :stroke-width="1.8" aria-hidden="true" />
         </a>
