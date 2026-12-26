@@ -113,10 +113,18 @@ function image_placeholders(array $urls): array
     return $placeholders;
 }
 
+function book_covers(array $row): array
+{
+    return [$row['cover'], ...array_column(json_decode($row['variants'] ?? '[]', true), 'cover')];
+}
+
 /** Every upload URL currently referenced by site content. */
 function referenced_uploads(PDO $db): array
 {
-    $used = $db->query('SELECT cover FROM books')->fetchAll(PDO::FETCH_COLUMN);
+    $used = [];
+    foreach ($db->query('SELECT cover, variants FROM books') as $row) {
+        array_push($used, ...book_covers($row));
+    }
     foreach ($db->query('SELECT cover, photos FROM photo_categories')->fetchAll() as $row) {
         $used[] = $row['cover'];
         foreach (json_decode((string) $row['photos'], true) ?: [] as $photo) {

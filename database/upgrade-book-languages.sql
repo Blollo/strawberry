@@ -1,0 +1,3 @@
+ALTER TABLE books
+  ADD COLUMN language CHAR(2) NOT NULL DEFAULT 'it',
+  ADD COLUMN variants JSON NULL;

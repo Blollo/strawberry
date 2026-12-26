@@ -34,7 +34,7 @@ $db = new TestDatabase('sqlite::memory:', null, null, [
 ]);
 $db->exec(
     'CREATE TABLE book_categories (id INTEGER PRIMARY KEY); INSERT INTO book_categories VALUES (1), (2);
-CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER, title TEXT, description TEXT, cover TEXT, cover_fit TEXT, cover_focus TEXT, visible INTEGER, chapters TEXT, sort INTEGER NOT NULL DEFAULT 0);'
+CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER, title TEXT, description TEXT, purchase_url TEXT, language TEXT, variants TEXT, cover TEXT, cover_fit TEXT, cover_focus TEXT, visible INTEGER, chapters TEXT, sort INTEGER NOT NULL DEFAULT 0);'
 );
 function call_handler(string $handler, array $input, int $expected = 0): void
 {
@@ -91,3 +91,23 @@ call_handler('handle_book_order', ['category_id' => null, 'ids' => [6, 4]]);
 save('Last unassigned', null);
 check(ids(null) === [6, 4, 7], 'Unassigned books must also support ordering and append');
 echo "PASS: append, reorder, edit, category moves, unassigned books, invalid/stale order rejection.\n";
+
+$english = [
+    'language' => 'en',
+    'title' => 'Journey',
+    'chapters' => [['title' => 'Departure', 'text' => 'Night']],
+    'purchase_url' => 'https://example.org/book'
+];
+$book = ['id' => 2, 'category_id' => 1, 'title' => 'Viaggio', 'language' => 'it'];
+call_handler('handle_save', $book + ['variants' => [$english]]);
+check(ids(1) === [2, 5], 'Translations must not add rows or affect ordering');
+call_handler('handle_save', $book + ['variants' => [$english, $english]], 400);
+call_handler('handle_save', $book + ['variants' => [['language' => 'it', 'title' => 'Altro']]], 400);
+call_handler('handle_save', $book + ['variants' => [['purchase_url' => 'invalid'] + $english]], 400);
+call_handler('handle_save', $book + ['variants' => [['chapters' => [[]]] + $english]], 400);
+call_handler('handle_save', $book, 409);
+$stored = json_decode($db->query('SELECT variants FROM books WHERE id=2')->fetchColumn(), true);
+check($stored[0]['chapters'] === $english['chapters'], 'Invalid updates must preserve translations');
+call_handler('handle_save', $book + ['variants' => []]);
+check($db->query('SELECT variants FROM books WHERE id=2')->fetchColumn() === '[]', 'Translations can be removed');
+echo "PASS: book languages, validation and removal.\n";

@@ -1,4 +1,5 @@
 import { computed, inject, onMounted, provide, ref, watch } from 'vue';
+import { edition } from '../content/bookLanguages.js';
 import { createApi } from '../services/api.js';
 import { compressImage, MAX_UPLOAD_BYTES } from '../services/compressImage.js';
 import { canMakePlaceholders, makePlaceholder } from '../services/placeholder.js';
@@ -76,7 +77,17 @@ export function providePortfolio() {
   );
   const booksInCategory = (id) => publicBooks.value.filter((book) => String(book.category_id) === String(id));
   const uncategorizedBooks = computed(() => publicBooks.value.filter((book) => book.category_id == null));
-  const selected = computed(() => publicBooks.value.find((book) => String(book.id) === route.params.id));
+  const selectedBook = computed(() => publicBooks.value.find((book) => String(book.id) === route.params.id));
+  const selected = computed(() => edition(selectedBook.value, route.query.lang));
+  const bookQuery = computed(() => (selected.value === selectedBook.value ? {} : { lang: selected.value.language }));
+  function selectLanguage(lang) {
+    const book = edition(selectedBook.value, lang);
+    const query = { ...route.query, lang: book === selectedBook.value ? undefined : book.language };
+    if (route.name === 'read' && !book.chapters[chapterIndex.value]) {
+      return router.push({ name: 'book', params: { id: book.id }, query });
+    }
+    return router.push({ query });
+  }
   const chapterIndex = computed(() => Number(route.params.chapter || 0));
   const publicCategories = computed(() => categories.value.filter((category) => category.visible));
   const selectedCategory = computed(() =>
@@ -116,7 +127,7 @@ export function providePortfolio() {
 
   function contentImages() {
     return [
-      ...books.value.map((book) => book.cover),
+      ...books.value.flatMap((book) => [book.cover, ...(book.variants ?? []).map((item) => item.cover)]),
       ...bookCategories.value.map((category) => category.cover),
       ...categories.value.flatMap((category) => [
         category.cover,
@@ -212,6 +223,8 @@ export function providePortfolio() {
     clearFeedback();
     edit.value = {
       category_id: categoryId,
+      language: 'it',
+      variants: [],
       title: '',
       purchase_url: '',
       description: '',
@@ -225,7 +238,14 @@ export function providePortfolio() {
 
   function editBook(book) {
     clearFeedback();
-    edit.value = { category_id: null, cover_fit: 'contain', cover_focus: CENTER, ...clone(book) };
+    edit.value = {
+      language: 'it',
+      variants: [],
+      category_id: null,
+      cover_fit: 'contain',
+      cover_focus: CENTER,
+      ...clone(book),
+    };
   }
 
   function closeEditor() {
@@ -257,8 +277,8 @@ export function providePortfolio() {
     });
   }
 
-  function upload(file) {
-    return uploadInto(edit.value, 'cover', file);
+  function upload(file, draft = edit.value) {
+    return uploadInto(draft, 'cover', file);
   }
 
   /**
@@ -282,6 +302,7 @@ export function providePortfolio() {
       ? {
           list: books.value,
           id: target.book,
+          language: target.language,
           children: 'chapters',
           index: target.chapter,
           action: 'save',
@@ -302,7 +323,11 @@ export function providePortfolio() {
   }
 
   function ownerIn(root, place) {
-    return place.index === undefined ? root : root?.[place.children]?.[place.index];
+    const owner =
+      place.language && place.language !== root?.language
+        ? root?.variants?.find((item) => item.language === place.language)
+        : root;
+    return place.index === undefined ? owner : owner?.[place.children]?.[place.index];
   }
 
   function readField(target) {
@@ -382,8 +407,8 @@ export function providePortfolio() {
     });
   }
 
-  function move(index, direction) {
-    moveItem(edit.value?.chapters, index, direction);
+  function move(index, direction, draft = edit.value) {
+    moveItem(draft?.chapters, index, direction);
   }
 
   function adminBooksInCategory(categoryId) {
@@ -595,6 +620,9 @@ export function providePortfolio() {
     website,
     publicBooks,
     selected,
+    selectedBook,
+    bookQuery,
+    selectLanguage,
     chapterIndex,
     publicCategories,
     selectedCategory,

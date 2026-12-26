@@ -1,4 +1,5 @@
 <script setup>
+import LanguageSegment from '../components/books/LanguageSegment.vue';
 import { ArrowLeft, ArrowUpRight, Pencil } from '@lucide/vue';
 import { computed } from 'vue';
 import NotFoundView from './NotFoundView.vue';
@@ -7,7 +8,8 @@ import Editable from '../components/admin/Editable.vue';
 import FramedImage from '../components/images/FramedImage.vue';
 import { usePortfolio } from '../composables/usePortfolio.js';
 
-const { selected, auth, openField, publicBookCategories, loaded } = usePortfolio();
+const { selectedBook, bookQuery, selectLanguage, selected, auth, openField, publicBookCategories, loaded } =
+  usePortfolio();
 const category = computed(() =>
   publicBookCategories.value.find((category) => String(category.id) === String(selected.value?.category_id)),
 );
@@ -20,7 +22,11 @@ const category = computed(() =>
       class="detail-cover"
       :class="{ 'has-actions': selected.purchase_url || auth }"
     >
-      <Editable kind="image" :target="{ book: selected.id, field: 'cover' }" label="copertina">
+      <Editable
+        kind="image"
+        :target="{ book: selected.id, language: selected.language, field: 'cover' }"
+        label="copertina"
+      >
         <FramedImage
           v-if="selected.cover"
           :src="selected.cover"
@@ -41,7 +47,10 @@ const category = computed(() =>
           class="secondary"
           :aria-label="selected.purchase_url ? 'Modifica link di acquisto' : 'Aggiungi link di acquisto'"
           @click="
-            openField({ book: selected.id, field: 'purchase_url' }, { kind: 'purchase', label: 'link di acquisto' })
+            openField(
+              { book: selected.id, language: selected.language, field: 'purchase_url' },
+              { kind: 'purchase', label: 'link di acquisto' },
+            )
           "
         >
           <Pencil :size="16" aria-hidden="true" />
@@ -57,13 +66,26 @@ const category = computed(() =>
       <RouterLink v-else :to="{ name: 'books' }"
         ><ArrowLeft class="ui-icon" :size="18" :stroke-width="1.8" aria-hidden="true" /> Libri</RouterLink
       >
-      <Editable as="h1" :target="{ book: selected.id, field: 'title' }" label="titolo del libro" required />
+      <LanguageSegment
+        v-if="selectedBook.variants?.length"
+        :book="selectedBook"
+        :model-value="selected.language"
+        @update:model-value="selectLanguage"
+      />
+      <Editable
+        :lang="selected.language"
+        as="h1"
+        :target="{ book: selected.id, language: selected.language, field: 'title' }"
+        label="titolo del libro"
+        required
+      />
       <Editable
         as="p"
+        :lang="selected.language"
         class="prose"
         kind="multiline"
         :rows="12"
-        :target="{ book: selected.id, field: 'description' }"
+        :target="{ book: selected.id, language: selected.language, field: 'description' }"
         label="descrizione del libro"
       />
       <Editable
@@ -73,9 +95,11 @@ const category = computed(() =>
         label="titolo elenco capitoli"
         required
       />
-      <ol>
+      <ol :lang="selected.language">
         <li v-for="(chapter, i) in selected.chapters" :key="i">
-          <RouterLink :to="{ name: 'read', params: { id: selected.id, chapter: i } }">{{ chapter.title }}</RouterLink>
+          <RouterLink :to="{ name: 'read', query: bookQuery, params: { id: selected.id, chapter: i } }">{{
+            chapter.title
+          }}</RouterLink>
         </li>
       </ol>
     </div>

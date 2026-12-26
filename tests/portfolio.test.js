@@ -573,3 +573,37 @@ test('new books inherit the selected category while general creation stays unass
   assert.equal(state.edit.value.category_id, null);
   assert.equal(requests.length, count, 'opening a draft does not publish or save it');
 });
+
+test('language selection keeps a single catalog entry and falls back when a chapter is missing', async () => {
+  const { state, router } = await mount();
+  Object.assign(state.books.value[0], {
+    language: 'it',
+    variants: [{ language: 'en', title: 'Journey', chapters: [] }],
+  });
+  await router.push('/read/1/0');
+  await state.selectLanguage('en');
+  assert.equal(router.currentRoute.value.name, 'book');
+  assert.deepEqual(state.bookQuery.value, { lang: 'en' });
+  assert.equal(state.selected.value.title, 'Journey');
+  assert.equal(state.publicBooks.value.length, 1);
+  await router.push('/book/1?lang=fr');
+  assert.equal(state.selected.value.title, 'Public');
+  assert.deepEqual(state.bookQuery.value, {});
+});
+
+test('inline edits change only the requested translation', async () => {
+  const { state, requests, router } = await mount();
+  Object.assign(state.books.value[0], {
+    language: 'it',
+    variants: [{ language: 'en', title: 'Journey', chapters: [{ title: 'Departure', text: 'Night' }] }],
+  });
+  await router.push('/read/1/0?lang=en');
+  assert.equal(state.selected.value.chapters[0].title, 'Departure');
+  state.openField({ book: 1, language: 'en', chapter: 0, field: 'text' }, { kind: 'multiline' });
+  assert.equal(state.field.value.value, 'Night');
+  state.field.value.value = 'Day';
+  await state.saveField();
+  const saved = JSON.parse(requests.find((request) => request.action === 'save').options.body);
+  assert.equal(saved.chapters[0].text, 'Text');
+  assert.equal(saved.variants[0].chapters[0].text, 'Day');
+});

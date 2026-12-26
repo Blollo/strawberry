@@ -15,6 +15,7 @@ function handle_content(PDO $db, array $c, $input): never
     )->fetchAll();
     foreach ($rows as &$b) {
         $b['chapters'] = json_decode($b['chapters'], true);
+        $b['variants'] = json_decode($b['variants'] ?? '[]', true);
         $b['visible'] = (bool) $b['visible'];
     }
     $categories = $db->query(
@@ -39,6 +40,9 @@ function handle_content(PDO $db, array $c, $input): never
         array_column($categories, 'cover'),
         array_column($bookCategories, 'cover')
     );
+    foreach ($rows as $book) {
+        $images = array_merge($images, array_column($book['variants'], 'cover'));
+    }
     foreach ($categories as $category) {
         $images = array_merge($images, array_column($category['photos'], 'image'));
     }
@@ -54,10 +58,13 @@ function handle_content(PDO $db, array $c, $input): never
     ]);
 }
 
-function handle_save(PDO $db, array $c, $input): never
+function book_content(array $input): array
 {
+    if (!is_string($input['title'] ?? null) || !is_string($input['description'] ?? '')) {
+        fail('Titolo o descrizione non validi.');
+    }
     $title = trim($input['title'] ?? '');
-    if (!$title || mb_strlen($title) > 255) {
+    if ($title === '' || mb_strlen($title) > 255) {
         fail('Titolo obbligatorio (massimo 255 caratteri).');
     }
     $url = $input['purchase_url'] ?? '';
@@ -73,13 +80,50 @@ function handle_save(PDO $db, array $c, $input): never
     }
     [$cover, $coverFit, $coverFocus] = image_input($input, 'cover', 'contain', 'Copertina non valida.');
     $chapters = $input['chapters'] ?? [];
-    if (!is_array($chapters) || count($chapters) > 500) {
+    if (!is_array($chapters) || !array_is_list($chapters) || count($chapters) > 500) {
         fail('Capitoli non validi.');
     }
     foreach ($chapters as $chapter) {
         if (!is_string($chapter['title'] ?? null) || !is_string($chapter['text'] ?? null)) {
             fail('Capitolo non valido.');
         }
+    }
+    return [
+        'title' => $title,
+        'description' => $input['description'] ?? '',
+        'purchase_url' => $url,
+        'cover' => $cover,
+        'cover_fit' => $coverFit,
+        'cover_focus' => $coverFocus,
+        'chapters' => $chapters
+    ];
+}
+
+function book_language(mixed $code): string
+{
+    if (!is_string($code) || !preg_match('/^[a-z]{2}$/D', $code)) {
+        fail('Lingua del libro non valida.');
+    }
+    return $code;
+}
+
+function handle_save(PDO $db, array $c, $input): never
+{
+    $book = book_content($input);
+    $language = book_language($input['language'] ?? 'it');
+    $translations = $input['variants'] ?? [];
+    if (!is_array($translations) || !array_is_list($translations)) {
+        fail('Varianti non valide.');
+    }
+    $seen = [$language => true];
+    $variants = [];
+    foreach ($translations as $translation) {
+        $code = book_language($translation['language'] ?? null);
+        if (isset($seen[$code])) {
+            fail('Lingua duplicata.');
+        }
+        $seen[$code] = true;
+        $variants[] = ['language' => $code] + book_content($translation);
     }
     $categoryId = $input['category_id'] ?? null;
     if ($categoryId !== null) {
@@ -94,37 +138,45 @@ function handle_save(PDO $db, array $c, $input): never
     }
     $values = [
         $categoryId,
-        $title,
-        (string) ($input['description'] ?? ''),
-        $url,
-        $cover,
-        $coverFit,
-        $coverFocus,
+        $book['title'],
+        $book['description'],
+        $book['purchase_url'],
+        $book['cover'],
+        $book['cover_fit'],
+        $book['cover_focus'],
         !empty($input['visible']) ? 1 : 0,
-        json_encode($chapters)
+        json_encode($book['chapters']),
+        $language,
+        json_encode($variants, JSON_UNESCAPED_UNICODE)
     ];
     $previous = [];
     if (!empty($input['id'])) {
         $id = (int) $input['id'];
-        $q = $db->prepare('SELECT cover, category_id, sort FROM books WHERE id=?');
+        $q = $db->prepare('SELECT cover, language, variants, category_id, sort FROM books WHERE id=?');
         $q->execute([$id]);
         $existing = $q->fetch();
         if (!$existing) {
             fail('Libro non trovato.', 404);
         }
-        $previous[] = $existing['cover'];
+        if (
+            (!isset($input['variants']) || !isset($input['language']))
+            && ($existing['language'] !== 'it' || !empty(json_decode($existing['variants'] ?? '[]', true)))
+        ) {
+            fail('Ricarica la pagina per modificare le lingue del libro.', 409);
+        }
+        $previous = book_covers($existing);
         // Text/image edits keep the position; moving category appends at its end.
         $values[] = (string) $existing['category_id'] === (string) $categoryId
             ? (int) $existing['sort']
             : next_book_sort($db, $categoryId);
         $values[] = $id;
         $db->prepare(
-            'UPDATE books SET category_id=?,title=?,description=?,purchase_url=?,cover=?,cover_fit=?,cover_focus=?,visible=?,chapters=?,sort=? WHERE id=?'
+            'UPDATE books SET category_id=?,title=?,description=?,purchase_url=?,cover=?,cover_fit=?,cover_focus=?,visible=?,chapters=?,language=?,variants=?,sort=? WHERE id=?'
         )->execute($values);
     } else {
         $values[] = next_book_sort($db, $categoryId);
         $db->prepare(
-            'INSERT INTO books(category_id,title,description,purchase_url,cover,cover_fit,cover_focus,visible,chapters,sort) VALUES(?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO books(category_id,title,description,purchase_url,cover,cover_fit,cover_focus,visible,chapters,language,variants,sort) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)'
         )->execute($values);
     }
     delete_unreferenced_uploads($db, $previous);
@@ -183,11 +235,11 @@ function handle_book_order(PDO $db, array $c, $input): never
 function handle_delete(PDO $db, array $c, $input): never
 {
     $id = (int) ($input['id'] ?? 0);
-    $q = $db->prepare('SELECT cover FROM books WHERE id=?');
+    $q = $db->prepare('SELECT cover, variants FROM books WHERE id=?');
     $q->execute([$id]);
-    $cover = $q->fetchColumn();
+    $book = $q->fetch();
     $db->prepare('DELETE FROM books WHERE id=?')->execute([$id]);
-    delete_unreferenced_uploads($db, [$cover]);
+    delete_unreferenced_uploads($db, $book ? book_covers($book) : []);
     respond(['ok' => true]);
 }
 
